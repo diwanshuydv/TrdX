@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TrdX: Competitive Trading Arena
 
-## Getting Started
+Blind historical replay battles with live Elo, a fair-play Composite Arena Score and an algorithmic post-mortem. One engine, two markets:
 
-First, run the development server:
+- **India mode:** ₹5,00,000 paper capital, NSE-style costs (brokerage, STT, exchange, SEBI, GST, stamp duty), inter-college leagues and the prop-desk talent pipeline. Non-RMG: no deposits, wagers or cash prizes.
+- **Global mode:** $100,000 virtual capital on FX, gold and index CFDs, broker-sponsored tournaments and prop-evaluation challenges with anti-hedging enforcement.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # set MATCH_SECRET
+npm run dev                  # http://localhost:3000
+npm test                     # engine unit tests (vitest)
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/
+    (site)/                 marketing + app pages with navbar/footer
+      page.tsx              landing
+      arena/                lobby, quick play, duel generator
+      leaderboard/          global / India / inter-college
+      tournaments/          leagues, pipeline, sponsored arenas, prop challenges
+      profile/              analytics, heatmap, skill scorecard
+      pricing/              plans, comparison, demo checkout
+    (terminal)/arena/play/[matchId]/   full-bleed blind replay terminal
+    api/
+      scenarios/            masked scenario list + blind candles
+      match/start           issues a signed match token
+      match/score           server-authoritative replay, scoring, reveal
+  lib/engine/               deterministic simulation core (shared client/server)
+    generator.ts            regime-script OHLCV synthesiser (GARCH vol, events)
+    scenarios/              scripts + blind masking (server only)
+    fees.ts                 India statutory costs, Global spread/commission, slippage
+    portfolio.ts            netting match engine: fills, brackets, trades, equity
+    scoring.ts              Composite Arena Score
+    integrity.ts            anti-hedging / correlated-trade / mirror-account checks
+    elo.ts                  ratings, K-factor, tiers
+    ghost.ts                deterministic opponent ghosts
+    postmortem.ts           behavioural debrief
+    service.ts              scoring service used by the API routes
+    token.ts                HMAC match tokens (server only)
+  store/                    Zustand: app prefs + history, live match state
+  components/               ui, shell, landing, terminal, arena, leaderboard, ...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Blind-mode guarantees
 
-## Learn More
+- Clients never import `lib/engine/scenarios`; they receive masked candles (prices rebased to 1000, neutral time axis) and opaque scenario ids.
+- Global spreads are keyed by asset class, so the client computes exact costs without learning the instrument.
+- The reveal is only returned by `POST /api/match/score`, which requires a signed token and enough elapsed wall-clock time for the bars being scored.
+- Fills execute at the last fully printed close; bars print whole, so there is no hidden intra-bar information.
 
-To learn more about Next.js, take a look at the following resources:
+### Production notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Persist match tokens, actions and results in PostgreSQL to enforce one ranked play per scenario per user and to back real leaderboards (`lib/leaderboard/data.ts` is a deterministic stand-in with the same row shape).
+- Scenario candles are synthetic reconstructions modelled on documented sessions, not exchange tick data.
+- Sponsor names (Contoso, Fabrikam, Northwind) are placeholders. Checkout is a demo that never collects payment details; integrate a provider's hosted payment page.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Charts by [TradingView Lightweight Charts™](https://www.tradingview.com/lightweight-charts/).
