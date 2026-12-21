@@ -1,12 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, EyeOff, RotateCcw, Swords, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, RotateCcw, Swords, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CandleChart, type CandleChartHandle, type ChartMarker, type ChartPriceLine } from "@/components/charts/CandleChart";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Kbd } from "@/components/ui/misc";
+import { Redacted } from "@/components/ui/Redacted";
 import { NumberFlash } from "@/components/ui/NumberFlash";
 import { cn } from "@/lib/cn";
 import { fade, spring } from "@/lib/design/motion";
@@ -335,21 +334,18 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
   return (
     <div
       ref={rootRef}
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-pop"
+      className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop"
       aria-label="Interactive blind replay preview"
     >
       {/* HUD */}
       <div className="flex items-center gap-2 border-b border-line px-3.5 py-2.5 sm:gap-3">
-        <Badge tone="live" dot>
-          LIVE
-        </Badge>
-        <span className="num truncate text-xs text-mid">{preview.label}</span>
-        <span className="hidden items-center gap-1 text-xs text-lo sm:inline-flex">
-          <EyeOff className="size-3" />
-          Asset hidden
+        <span className="num truncate text-xs text-hi">{preview.label}</span>
+        <span className="hidden items-center gap-1.5 text-xs text-lo sm:inline-flex">
+          Asset <Redacted label="Asset" width={44} />
+          <span className="text-faint">·</span>
+          Date <Redacted label="Date" width={36} />
         </span>
         <div className="ml-auto flex items-center gap-3">
-          <span className="num hidden text-xs text-lo sm:inline">1m · 4x</span>
           <span className="num rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[13px] font-medium text-hi">
             {formatClock(remaining)}
           </span>
@@ -384,14 +380,14 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
                 transition={spring}
                 className="mx-4 flex w-full max-w-xs flex-col items-center gap-3 rounded-xl border border-line-strong bg-surface-2 p-5 text-center shadow-pop"
               >
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">Final bell</span>
-                <span className={cn("num text-2xl font-semibold", signClass(view.pnl))}>{money(view.pnl, true)}</span>
+                <span className="text-[11px] font-medium text-lo">Final bell</span>
+                <span className={cn("num text-2xl font-medium", signClass(view.pnl))}>{money(view.pnl, true)}</span>
                 <span className="text-sm text-mid">
                   {view.lastFill === null
-                    ? "No trades placed. The arena rewards action."
+                    ? "No trades placed, so no score"
                     : won
-                      ? "You beat the rival ghost."
-                      : "The rival ghost edged you this time."}
+                      ? "You finished ahead of the rival"
+                      : "The rival finished ahead of you"}
                 </span>
                 <div className="mt-1 flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setRunId((n) => n + 1)}>
@@ -449,11 +445,11 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
         </Button>
         <div className="ml-auto flex items-baseline gap-4 text-right">
           <div className="hidden flex-col sm:flex">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-lo">Last</span>
+            <span className="text-[10px] text-lo">Last</span>
             <span className="num text-[13px] text-hi">{formatPrice(view.mark, preview.precision)}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-lo">
+            <span className="text-[10px] text-lo">
               {view.qty === 0 ? "Flat" : view.qty > 0 ? "Long · open P&L" : "Short · open P&L"}
             </span>
             <NumberFlash value={Math.round(unreal)} className={cn("text-[13px] font-medium", signClass(unreal))}>
@@ -461,7 +457,7 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
             </NumberFlash>
           </div>
           <div className="flex flex-col">
-            <span className="text-[10px] uppercase tracking-[0.1em] text-lo">Net P&L</span>
+            <span className="text-[10px] text-lo">Net P&L</span>
             <NumberFlash value={Math.round(view.pnl)} className={cn("text-[13px] font-medium", signClass(view.pnl))}>
               {money(view.pnl, true)}
             </NumberFlash>
@@ -474,16 +470,11 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
           {view.fees > 0 && (
             <>
               {" · "}
-              <span className="num">fees {money(view.fees)}</span>
+              <span className="num">{money(view.fees)} in fees</span>
             </>
           )}
         </span>
-        <span className="hidden items-center gap-1.5 sm:inline-flex">
-          Auto SL/TP at 1.6× / 3.2× ATR
-          <Kbd>B</Kbd>
-          <Kbd>S</Kbd>
-          in full terminal
-        </span>
+        <span className="hidden sm:inline">Stop and target attach automatically</span>
       </div>
     </div>
   );

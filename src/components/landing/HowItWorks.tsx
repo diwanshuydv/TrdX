@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Brain, EyeOff, Swords, TrendingUp, AlertTriangle, Scissors, Repeat, ShieldOff } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Section } from "@/components/ui/misc";
+import { Redacted } from "@/components/ui/Redacted";
 import { TierCrest } from "@/components/ui/TierBadge";
 import { cn } from "@/lib/cn";
 import { easeOut, fade, spring } from "@/lib/design/motion";
@@ -29,51 +30,32 @@ const STEPS = [
   {
     id: "postmortem",
     icon: Brain,
-    title: "AI Post-Mortem",
+    title: "Debrief",
     lede: "The reveal, then the truth.",
     body: "At the bell the event and date are unmasked. An algorithmic coach replays your fills and flags overtrading, revenge entries, early exits and stop tampering.",
   },
   {
     id: "climb",
     icon: TrendingUp,
-    title: "Climb Elo",
+    title: "Climb",
     lede: "Ranked on skill, not luck.",
     body: "The Composite Arena Score decides the winner and moves your Elo. Climb from Bronze to Grandmaster and unlock leagues, prizes and partner pipelines.",
   },
 ] as const;
 
 type StepId = (typeof STEPS)[number]["id"];
-const CYCLE_MS = 5200;
 
 export function HowItWorks() {
   const [active, setActive] = useState<StepId>("play");
-  const [paused, setPaused] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.35 });
-
-  useEffect(() => {
-    if (paused || !inView) return;
-    const t = window.setTimeout(() => {
-      const i = STEPS.findIndex((s) => s.id === active);
-      setActive(STEPS[(i + 1) % STEPS.length].id);
-    }, CYCLE_MS);
-    return () => window.clearTimeout(t);
-  }, [active, paused, inView]);
 
   return (
     <Section
       id="how-it-works"
-      eyebrow="How a 10-minute blind battle works"
-      title="Four steps. Zero luck."
-      sub="Every battle follows the same loop. Each pass teaches you something the market would have charged you real money to learn."
-      className="py-24"
+      title="How a ten-minute battle works"
+      sub="Every battle runs the same loop: trade blind, race a rival, see the real session, then learn what your fills say about you."
+      className="py-16 lg:py-20"
     >
-      <div
-        ref={ref}
-        className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div role="tablist" aria-label="Battle steps" className="flex flex-col gap-2">
           {STEPS.map((s, i) => {
             const on = s.id === active;
@@ -90,17 +72,10 @@ export function HowItWorks() {
                   on ? "border-line-strong bg-surface" : "border-transparent hover:bg-white/[0.02]",
                 )}
               >
-                <span
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
-                    on ? "border-line-strong bg-surface-3 text-hi" : "border-line text-lo",
-                  )}
-                >
-                  <s.icon className="size-4" />
-                </span>
+                <s.icon className={cn("mt-0.5 size-4 shrink-0 transition-colors", on ? "text-hi" : "text-lo")} />
                 <span className="flex flex-col gap-1">
                   <span className="flex items-center gap-2">
-                    <span className="num text-xs text-lo">0{i + 1}</span>
+                    <span className="num text-xs text-faint">{i + 1}</span>
                     <span className={cn("text-[15px] font-medium", on ? "text-hi" : "text-mid")}>{s.title}</span>
                   </span>
                   <span className="text-sm text-mid">{s.lede}</span>
@@ -118,23 +93,12 @@ export function HowItWorks() {
                     )}
                   </AnimatePresence>
                 </span>
-                {on && !paused && inView && (
-                  <motion.span
-                    key={`${s.id}-bar`}
-                    aria-hidden
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: CYCLE_MS / 1000, ease: "linear" }}
-                    className="absolute inset-x-0 bottom-0 h-px origin-left bg-hi/40"
-                  />
-                )}
               </button>
             );
           })}
         </div>
 
-        <div className="card relative min-h-[380px] overflow-hidden rounded-2xl">
-          <div aria-hidden className="bg-grid absolute inset-0 opacity-40" />
+        <div className="relative min-h-[380px] overflow-hidden rounded-2xl border border-line bg-surface/60">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -175,7 +139,7 @@ function PlayPanel() {
   return (
     <PanelFrame>
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <span className="num text-xs text-mid">SCN-7F3A-K2 · Blind</span>
+        <span className="num text-xs text-mid">SCN-7F3A-K2</span>
         <span className="num rounded border border-line bg-surface px-2 py-0.5 text-sm">09:42</span>
       </div>
       <div className="flex h-36 items-end gap-1.5 px-4 pt-4 pb-3">
@@ -198,7 +162,9 @@ function PlayPanel() {
         <span className="flex h-9 items-center justify-center rounded-lg bg-loss text-sm font-medium text-white">Sell · Short</span>
       </div>
       <div className="flex justify-between border-t border-line px-4 py-2.5 text-xs text-lo">
-        <span>Asset ▒▒▒▒▒ · Date ▒▒/▒▒/▒▒</span>
+        <span className="inline-flex items-center gap-1.5">
+          Asset <Redacted label="Asset" width={40} /> · Date <Redacted label="Date" width={32} />
+        </span>
         <span className="num">{m.money(m.startingCapital, { compact: true })} capital</span>
       </div>
     </PanelFrame>
@@ -221,7 +187,7 @@ function CompetePanel() {
   return (
     <PanelFrame className="p-5">
       <div className="mb-5 flex items-center justify-between">
-        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">Live opponent ghost</span>
+        <span className="text-[11px] font-medium text-lo">Live opponent ghost</span>
         <span className="num text-xs text-gold">+18 / −14 Elo</span>
       </div>
       <div className="flex flex-col gap-5">
@@ -260,7 +226,7 @@ function PostMortemPanel() {
   return (
     <PanelFrame className="overflow-hidden">
       <div className="border-b border-line bg-surface px-4 py-3">
-        <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">Scenario revealed</span>
+        <span className="text-[11px] font-medium text-lo">Scenario revealed</span>
         <p className="mt-1 text-sm font-medium text-hi">{example}</p>
       </div>
       <ul className="flex flex-col">
@@ -307,7 +273,7 @@ function ClimbPanel() {
       <span className="text-sm font-medium" style={{ color: tier.color }}>
         {tier.label}
       </span>
-      <span className="num text-5xl font-semibold tracking-tight text-hi">{elo}</span>
+      <span className="num text-5xl font-medium tracking-tight text-hi">{elo}</span>
       <span className="num inline-flex items-center gap-1 rounded-full bg-profit-soft px-2.5 py-1 text-xs text-profit">
         +{to - from} Elo · Composite 742 (A)
       </span>

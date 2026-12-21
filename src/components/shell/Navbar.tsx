@@ -49,6 +49,13 @@ function NavLinksLive() {
   return <NavLinksView pathname={pathname} />;
 }
 
+/** The landing hero carries its own market switch, so the navbar copy hides there. */
+function NavModeSwitch() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
+  return <ModeSwitcher size="sm" />;
+}
+
 function UserChip() {
   const elo = useAppStore((s) => s.user.elo);
   const hydrated = useAppStore((s) => s.hydrated);
@@ -98,7 +105,9 @@ export function Navbar() {
           </Suspense>
         </div>
         <div className="hidden sm:block">
-          <ModeSwitcher size="sm" />
+          <Suspense fallback={null}>
+            <NavModeSwitch />
+          </Suspense>
         </div>
         <UserChip />
         <ButtonLink href="/arena" size="sm" variant="primary" className="hidden sm:inline-flex">

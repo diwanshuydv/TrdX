@@ -205,8 +205,7 @@ function RevealStep({ r, maskedLabel }: { r: ScoreResponse; maskedLabel: string 
           </Badge>
           <Badge tone="neutral">{r.reveal.packTitle}</Badge>
         </div>
-        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-lo">The scenario was</span>
-        <h2 className="num text-balance text-3xl font-semibold tracking-tight text-hi sm:text-4xl">{title}</h2>
+        <h2 className="num text-balance text-3xl font-medium tracking-tight text-hi sm:text-4xl">{title}</h2>
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -224,21 +223,21 @@ function RevealStep({ r, maskedLabel }: { r: ScoreResponse; maskedLabel: string 
       >
         <p className="text-[15px] leading-relaxed text-mid">{r.reveal.narrative}</p>
         <ol className="flex flex-col gap-2">
-          {r.reveal.keyMoments.map((k, i) => (
+          {r.reveal.keyMoments.map((k) => (
             <li key={k} className="flex gap-3 text-sm text-hi">
-              <span className="num mt-0.5 text-xs text-lo">0{i + 1}</span>
+              <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-lo" />
               {k}
             </li>
           ))}
         </ol>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-line bg-canvas/50 p-4">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Real market context</span>
+            <span className="text-[11px] font-medium text-lo">Real market context</span>
             <p className="mt-1.5 text-sm text-mid">{r.reveal.realPriceNote}</p>
           </div>
           <div className="rounded-xl border border-line bg-canvas/50 p-4">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Your result</span>
-            <p className={cn("num mt-1.5 text-2xl font-semibold", signClass(r.stats.netPnl))}>{formatPct(r.stats.netReturnPct)}</p>
+            <span className="text-[11px] font-medium text-lo">Your result</span>
+            <p className={cn("num mt-1.5 text-2xl font-medium", signClass(r.stats.netPnl))}>{formatPct(r.stats.netReturnPct)}</p>
           </div>
         </div>
         <p className="text-[11px] text-faint">{r.reveal.sourceNote}</p>
@@ -294,7 +293,7 @@ function ScoreStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
           >
             <span className="truncate text-xs text-mid">{p.who}</span>
             <span className="flex items-baseline gap-2">
-              <Count to={p.score} className="text-3xl font-semibold text-hi" />
+              <Count to={p.score} className="text-3xl font-medium text-hi" />
               <span className="num text-sm text-gold">{p.grade}</span>
             </span>
             <span className={cn("num text-xs", signClass(p.pnl))}>
@@ -305,7 +304,7 @@ function ScoreStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
       </div>
 
       <div className="flex flex-col gap-3">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Composite Arena Score breakdown</span>
+        <span className="text-[11px] font-medium text-lo">Composite Arena Score breakdown</span>
         {comps.map((c, i) => (
           <div key={c.label} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1">
             <span className="text-sm text-mid">
@@ -332,7 +331,7 @@ function ScoreStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2 rounded-xl border border-line p-4">
-          <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-lo">
+          <span className="flex items-center gap-2 text-[11px] font-medium text-lo">
             {r.integrity.status === "verified" ? <ShieldCheck className="size-3.5 text-profit" /> : <ShieldAlert className="size-3.5 text-gold" />}
             Anti-hedging integrity · {r.integrity.status}
           </span>
@@ -347,8 +346,8 @@ function ScoreStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
           ))}
         </div>
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-line p-4 text-center">
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Elo</span>
-          <Count to={r.elo.after} from={r.elo.before} className="text-4xl font-semibold text-hi" />
+          <span className="text-[11px] font-medium text-lo">Elo</span>
+          <Count to={r.elo.after} from={r.elo.before} className="text-4xl font-medium text-hi" />
           <span className={cn("num text-sm", signClass(r.elo.delta))}>
             {r.elo.delta > 0 ? "+" : ""}
             {r.elo.delta} ({r.stakes.win > 0 ? `+${r.stakes.win}` : r.stakes.win} / {r.stakes.loss} at stake)
@@ -398,16 +397,16 @@ function DebriefStep({ r }: { r: ScoreResponse }) {
     <div className="flex flex-col gap-5 p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-lo">
+          <span className="flex items-center gap-2 text-[11px] font-medium text-lo">
             <Brain className="size-3.5" />
             30-second behavioural post-mortem
           </span>
-          <h3 className="text-2xl font-semibold tracking-tight text-hi">{pm.archetype}</h3>
+          <h3 className="text-2xl font-medium tracking-tight text-hi">{pm.archetype}</h3>
           <p className="text-sm text-mid">{pm.headline}</p>
         </div>
         <div className="flex shrink-0 flex-col items-center rounded-xl border border-line px-4 py-2">
-          <Count to={pm.behaviorScore} className="text-2xl font-semibold text-hi" />
-          <span className="text-[10px] uppercase tracking-[0.1em] text-lo">Behaviour</span>
+          <Count to={pm.behaviorScore} className="text-2xl font-medium text-hi" />
+          <span className="text-[10px] text-lo">Behaviour</span>
         </div>
       </div>
 
@@ -444,7 +443,7 @@ function DebriefStep({ r }: { r: ScoreResponse }) {
           >
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-gold" />
             <span className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium uppercase tracking-[0.1em] text-gold">Next-battle drill</span>
+              <span className="text-xs font-medium text-gold">Next-battle drill</span>
               <span className="text-sm text-hi">{pm.coachTip}</span>
             </span>
           </motion.div>
@@ -525,7 +524,7 @@ function ShareStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">
+          <span className="text-[11px] font-medium text-lo">
             {r.outcome === 1 ? "Flex card" : r.outcome === 0 ? "Tilt card" : "Draw card"}
           </span>
           <p className="text-sm text-mid">A 1080×1350 card sized for Instagram, LinkedIn and X.</p>
@@ -552,7 +551,7 @@ function ShareStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span className="font-semibold">𝕏</span> Post
+            <span className="font-medium">𝕏</span> Post
           </a>
           <a
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line text-xs text-mid hover:border-line-strong hover:text-hi"
@@ -560,7 +559,7 @@ function ShareStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span className="font-semibold">in</span> LinkedIn
+            <span className="font-medium">in</span> LinkedIn
           </a>
           <a
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line text-xs text-mid hover:border-line-strong hover:text-hi"

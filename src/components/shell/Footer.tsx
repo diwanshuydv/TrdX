@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ShieldCheck } from "lucide-react";
-import { LogoMark } from "@/components/ui/Logo";
-import { Badge } from "@/components/ui/Badge";
+import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { BRAND } from "@/lib/brand";
 import { fade } from "@/lib/design/motion";
 import { useMarket } from "@/store/useMarket";
@@ -23,18 +21,16 @@ const COLUMNS = [
     title: "Improve",
     links: [
       { href: "/profile", label: "Trader analytics" },
-      { href: "/#how-it-works", label: "AI post-mortems" },
+      { href: "/#how-it-works", label: "Post-match debriefs" },
       { href: "/#tiers", label: "Elo tiers" },
-      { href: "/pricing", label: "Pro" },
     ],
   },
   {
     title: "Company",
     links: [
-      { href: "/#markets", label: "Partners & sponsors" },
+      { href: "/tournaments", label: "Partners and sponsors" },
       { href: "/#fair-play", label: "Fair-play policy" },
-      { href: "/#markets", label: "Campus leagues" },
-      { href: "/#pricing", label: "Pricing" },
+      { href: "/pricing", label: "Pricing" },
     ],
   },
 ];
@@ -42,22 +38,19 @@ const COLUMNS = [
 export function Footer() {
   const m = useMarket();
   return (
-    <footer className="relative mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="relative mt-16 border-t border-line">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="flex max-w-sm flex-col gap-4">
           <div className="flex items-center gap-2.5">
-            <LogoMark size={24} />
-            <span className="text-sm font-semibold tracking-tight">{BRAND.name}</span>
+            <LogoMark size={26} />
+            <Wordmark height={16} />
           </div>
           <p className="text-sm leading-relaxed text-lo">{BRAND.description}</p>
-          <Badge tone="profit" className="self-start">
-            <ShieldCheck className="size-3" />
-            {m.compliance.badge}
-          </Badge>
+          <p className="text-xs text-lo">{m.compliance.short}</p>
         </div>
         {COLUMNS.map((col) => (
           <div key={col.title} className="flex flex-col gap-3">
-            <h4 className="text-xs font-medium uppercase tracking-[0.12em] text-lo">{col.title}</h4>
+            <h4 className="text-xs font-medium text-lo">{col.title}</h4>
             <ul className="flex flex-col gap-2">
               {col.links.map((l) => (
                 <li key={l.label}>

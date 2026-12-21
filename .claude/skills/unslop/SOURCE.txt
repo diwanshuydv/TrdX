@@ -1,0 +1,1 @@
+Source: https://github.com/heydamir/unslop @ 7b01aa9 (CC BY 4.0, Damir Sokolovsky)

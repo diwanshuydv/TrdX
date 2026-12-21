@@ -18,7 +18,7 @@ function loadPreviews(): Record<MarketMode, PreviewData> {
   const pick = (mode: MarketMode): PreviewData => {
     const s = getMaskedScenario(featuredScenarioId(mode));
     if (!s) throw new Error(`Missing featured scenario for ${mode}`);
-    return { candles: s.candles, label: `${s.maskedLabel} · Blind`, precision: s.pricePrecision };
+    return { candles: s.candles, label: s.maskedLabel, precision: s.pricePrecision };
   };
   return { india: pick("india"), global: pick("global") };
 }

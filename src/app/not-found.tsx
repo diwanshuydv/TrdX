@@ -9,13 +9,12 @@ export default function NotFound() {
       <Navbar />
       <main id="main" className="flex-1">
         <div className="relative isolate flex min-h-[70vh] items-center justify-center overflow-hidden px-5">
-          <div aria-hidden className="bg-grid mask-fade-radial absolute inset-0 -z-10" />
-          <div className="flex max-w-md flex-col items-center gap-5 text-center">
+              <div className="flex max-w-md flex-col items-center gap-5 text-center">
             <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface shadow-card">
               <EyeOff className="size-5 text-mid" />
             </span>
             <p className="num text-xs tracking-[0.2em] text-lo">ERR 404 · SCENARIO MASKED</p>
-            <h1 className="text-3xl font-semibold tracking-[-0.03em]">This chart hasn&apos;t been revealed yet.</h1>
+            <h1 className="text-3xl font-medium tracking-[-0.03em]">This page doesn&apos;t exist</h1>
             <p className="text-[15px] leading-relaxed text-mid">
               The page you&apos;re looking for doesn&apos;t exist, or the match link has expired.
             </p>

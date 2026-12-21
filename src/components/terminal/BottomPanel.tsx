@@ -158,7 +158,7 @@ function Head({ cols }: { cols: string[] }) {
     <thead className="sticky top-0 bg-canvas">
       <tr className="border-b border-line">
         {cols.map((c, i) => (
-          <th key={`${c}-${i}`} className="px-3 py-1.5 text-left text-[10px] font-medium uppercase tracking-[0.1em] text-lo">
+          <th key={`${c}-${i}`} className="px-3 py-1.5 text-left text-[10px] font-medium text-lo">
             {c}
           </th>
         ))}

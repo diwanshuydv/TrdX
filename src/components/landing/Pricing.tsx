@@ -1,9 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Building, Check, Minus, Sparkles } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 import { Section } from "@/components/ui/misc";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
@@ -55,10 +54,9 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
   return (
     <Section
       id="pricing"
-      eyebrow="Pricing"
-      title="Free to compete. Pro to master."
-      sub={`Transparent pricing in ${m.currency}. No deposits, no entry fees, no wagering. Pro is a learning subscription, nothing more.`}
-      className="py-24"
+      title="Free to compete, Pro to train harder"
+      sub={`Prices in ${m.currency}. No deposits, entry fees or wagering. Pro is a learning subscription.`}
+      className="py-16 lg:py-20"
     >
       <div className="mb-8 flex items-center gap-3">
         <SegmentedControl<BillingPeriod>
@@ -72,7 +70,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
               label: (
                 <>
                   Annual
-                  <span className="num text-[10px] text-profit">−{saving}%</span>
+                  <span className="num text-[11px] text-lo">−{saving}%</span>
                 </>
               ),
             },
@@ -85,11 +83,11 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
         <div className="card flex flex-col rounded-2xl p-6">
           <span className="text-sm font-medium text-mid">Free</span>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="num text-4xl font-semibold tracking-tight">{m.money(0)}</span>
+            <span className="num text-4xl font-medium tracking-tight">{m.money(0)}</span>
             <span className="text-sm text-lo">forever</span>
           </div>
           <p className="mt-2 text-sm text-lo">Everything you need to start climbing.</p>
-          <ButtonLink href="/arena" variant="secondary" className="mt-6">
+          <ButtonLink href="/arena" variant="secondary" className="mt-8">
             Start playing
           </ButtonLink>
           <ul className="mt-6 flex flex-col">
@@ -104,13 +102,8 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
 
         {/* Pro */}
         <div className="relative flex flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface p-6 shadow-pop">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-hi">
-              <Sparkles className="size-4 text-gold" />
-              Pro
-            </span>
-            <Badge tone="gold">Most popular</Badge>
+            <span className="text-sm font-medium text-hi">Pro</span>
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -120,7 +113,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={fade}
-                className="num text-4xl font-semibold tracking-tight"
+                className="num text-4xl font-medium tracking-tight"
               >
                 {m.money(price)}
               </motion.span>
@@ -133,11 +126,11 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
               : "Billed monthly. Cancel anytime."}
           </p>
           {onUpgrade ? (
-            <Button variant="gold" className="mt-6" onClick={onUpgrade}>
+            <Button className="mt-8" onClick={onUpgrade}>
               Upgrade to Pro
             </Button>
           ) : (
-            <ButtonLink href="/pricing" variant="gold" className="mt-6">
+            <ButtonLink href="/pricing" className="mt-8">
               Upgrade to Pro
             </ButtonLink>
           )}
@@ -152,9 +145,8 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
         </div>
 
         {/* Sponsors */}
-        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-dashed border-line-strong p-6">
+        <div className="flex flex-col justify-between gap-6 p-6">
           <div className="flex flex-col gap-3">
-            <Building className="size-5 text-mid" />
             <span className="text-sm font-medium text-hi">
               {m.mode === "india" ? "Campuses & league sponsors" : "Brokers & prop firms"}
             </span>
@@ -164,8 +156,8 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
                 : "Sponsor USD arenas, fund prize pools and run white-label prop-evaluation challenges with built-in integrity checks."}
             </p>
           </div>
-          <ButtonLink href="/tournaments" variant="outline">
-            Partner with us
+          <ButtonLink href="/tournaments" variant="ghost" className="self-start px-0 hover:bg-transparent hover:text-hi">
+            Partner with us →
           </ButtonLink>
         </div>
       </div>

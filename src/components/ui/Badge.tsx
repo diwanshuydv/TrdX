@@ -28,10 +28,7 @@ export function Badge({ tone = "neutral", dot = false, className, children, ...p
       {...props}
     >
       {dot && (
-        <span
-          aria-hidden
-          className={cn("size-1.5 rounded-full bg-current", tone === "live" && "animate-pulse-dot")}
-        />
+<span aria-hidden className="size-1.5 rounded-full bg-current" />
       )}
       {children}
     </span>

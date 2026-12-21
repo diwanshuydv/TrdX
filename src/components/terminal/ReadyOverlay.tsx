@@ -14,6 +14,7 @@ import { getMarket } from "@/lib/market/config";
 import { formatMoney } from "@/lib/market/format";
 import { freeBattlesLeft, useAppStore } from "@/store/useAppStore";
 import { useMatchStore } from "@/store/useMatchStore";
+import { Redacted } from "@/components/ui/Redacted";
 import { todayKey } from "@/lib/util/date";
 
 
@@ -75,21 +76,21 @@ export function ReadyOverlay() {
         aria-labelledby="ready-title"
       >
         <div className="flex flex-col gap-1 border-b border-line p-6">
-          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">
-            {setup.duel ? `Friend duel · room ${setup.room}` : "Ranked blind battle"}
-          </span>
-          <h1 id="ready-title" className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+          <h1 id="ready-title" className="num text-2xl font-medium tracking-tight">
             {setup.maskedLabel}
-            <EyeOff className="size-5 text-lo" />
           </h1>
-          <p className="text-sm text-mid">
-            {format.label} · {setup.difficulty} · {formatMoney(m.startingCapital, m.currency)} virtual capital · up to {m.maxLeverage}× leverage
+          <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-mid">
+            {setup.duel ? `Friend duel, room ${setup.room.toUpperCase()}` : "Ranked"} · {format.label} · {setup.difficulty} · Asset
+            <Redacted label="Asset" width={44} /> · Date <Redacted label="Date" width={36} />
+          </p>
+          <p className="text-sm text-lo">
+            {formatMoney(m.startingCapital, m.currency)} virtual capital, up to {m.maxLeverage}× leverage
           </p>
         </div>
 
         <div className="grid gap-px bg-line sm:grid-cols-2">
           <div className="flex flex-col gap-3 bg-surface p-6">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">Your opponent</span>
+            <span className="text-[11px] font-medium text-lo">Your opponent</span>
             <div className="flex items-center justify-between">
               <span className="text-[15px] font-medium text-hi">{gp.name}</span>
               <TierBadge rating={gp.rating} />
@@ -102,7 +103,7 @@ export function ReadyOverlay() {
             </div>
           </div>
           <div className="flex flex-col gap-2.5 bg-surface p-6 text-xs text-mid">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-lo">Rules</span>
+            <span className="text-[11px] font-medium text-lo">Rules</span>
             <p className="flex gap-2">
               <Timer className="mt-0.5 size-3.5 shrink-0 text-lo" />
               The {format.minutes}-minute clock never stops. Pause freezes candles, not time.

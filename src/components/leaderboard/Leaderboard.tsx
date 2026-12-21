@@ -67,9 +67,8 @@ export function Leaderboard() {
 
   return (
     <Section
-      eyebrow="Leaderboards & leagues"
-      title="Ranked on skill. Audited for fair play."
-      sub="Ratings come from ranked blind battles. Composite score, drawdown and the verified-skill badge show how each trader got there."
+      title="Leaderboard"
+      sub="Ratings come from ranked blind battles. Composite score, drawdown and the verified badge show how each trader got there."
       className="pt-12 pb-8"
     >
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -122,7 +121,7 @@ export function Leaderboard() {
           {me && myRank > 0 && (
             <div className="mb-3 flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-sm">
               <span className="text-mid">
-                Your rank in this view: <span className="num font-semibold text-hi">#{myRank}</span> of{" "}
+                Your rank in this view: <span className="num font-medium text-hi">#{myRank}</span> of{" "}
                 <span className="num">{rows.length}</span>
               </span>
               <TierBadge rating={me.elo} />
@@ -131,7 +130,7 @@ export function Leaderboard() {
           <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[820px] text-sm">
               <thead className="bg-surface">
-                <tr className="border-b border-line text-left text-[11px] uppercase tracking-[0.1em] text-lo">
+                <tr className="border-b border-line text-left text-[11px] text-lo">
                   <th className="px-4 py-3 font-medium">Rank</th>
                   <th className="px-4 py-3 font-medium">Trader</th>
                   <SortTh label="Elo" k="elo" sort={sort} setSort={setSort} />
@@ -225,7 +224,7 @@ function SortTh({ label, k, sort, setSort }: { label: string; k: SortKey; sort: 
       <button
         type="button"
         onClick={() => setSort(k)}
-        className={cn("inline-flex items-center gap-1 uppercase tracking-[0.1em]", on ? "text-hi" : "hover:text-mid")}
+        className={cn("inline-flex items-center gap-1", on ? "text-hi" : "hover:text-mid")}
       >
         {label}
         {on && <ArrowDown className={cn("size-3", k === "avgMaxDrawdown" && "rotate-180")} />}
@@ -242,7 +241,7 @@ function CollegeTable() {
       <div className="overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[620px] text-sm">
           <thead className="bg-surface">
-            <tr className="border-b border-line text-left text-[11px] uppercase tracking-[0.1em] text-lo">
+            <tr className="border-b border-line text-left text-[11px] text-lo">
               <th className="px-4 py-3 font-medium">Rank</th>
               <th className="px-4 py-3 font-medium">Team</th>
               <th className="px-4 py-3 font-medium">Team Elo</th>
@@ -273,8 +272,8 @@ function CollegeTable() {
         </table>
       </div>
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Season 3 · Inter-College League</span>
-        <h3 className="text-lg font-semibold tracking-tight">How team Elo works</h3>
+        <span className="text-[11px] font-medium text-lo">Season 3 · Inter-College League</span>
+        <h3 className="text-lg font-medium tracking-tight">How team Elo works</h3>
         <ul className="flex flex-col gap-2.5 text-sm text-mid">
           <li>Each fixture pairs five traders from two campuses on the same blind scenario.</li>
           <li>Team result = sum of members&apos; Composite Arena Scores; the higher total wins the fixture.</li>

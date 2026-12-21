@@ -52,8 +52,8 @@ export function ExecutionPanel() {
       <section className="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-line p-4">
         <div className="col-span-2 flex items-end justify-between">
           <div className="flex flex-col">
-            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-lo">Equity</span>
-            <NumberFlash value={Math.round(equity)} className="text-xl font-semibold text-hi">
+            <span className="text-[10px] font-medium text-lo">Equity</span>
+            <NumberFlash value={Math.round(equity)} className="text-xl font-medium text-hi">
               {money(equity)}
             </NumberFlash>
           </div>
@@ -97,7 +97,7 @@ export function ExecutionPanel() {
       <section className="flex flex-col gap-4 border-b border-line p-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Size</span>
+            <span className="text-[11px] font-medium text-lo">Size</span>
             <span className="num text-[11px] text-lo">
               {formatNumber(qty)} units · {money(notional, false)}
             </span>
@@ -168,7 +168,7 @@ export function ExecutionPanel() {
       {/* Position */}
       <section className="flex flex-col gap-3 border-b border-line p-4">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Open position</span>
+          <span className="text-[11px] font-medium text-lo">Open position</span>
           <Tooltip content={<>Panic button: close everything <Kbd>F</Kbd></>}>
             <button
               type="button"
@@ -189,7 +189,7 @@ export function ExecutionPanel() {
           ) : (
             <motion.div key={`pos-${pos.openedBar}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={fade} className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", pos.qty > 0 ? "bg-profit-soft text-profit" : "bg-loss-soft text-loss")}>
+                <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", pos.qty > 0 ? "bg-profit-soft text-profit" : "bg-loss-soft text-loss")}>
                   {pos.qty > 0 ? "LONG" : "SHORT"} {formatNumber(Math.abs(pos.qty))}
                 </span>
                 <NumberFlash value={Math.round(unreal)} className={cn("text-sm font-medium", signClass(unreal))}>
@@ -218,7 +218,7 @@ export function ExecutionPanel() {
 function Metric({ label, value, tone, flash }: { label: string; value: string; tone?: number; flash?: number }) {
   return (
     <div className="flex flex-col">
-      <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-lo">{label}</span>
+      <span className="text-[10px] font-medium text-lo">{label}</span>
       {flash !== undefined ? (
         <NumberFlash value={flash} className={cn("text-[13px]", tone !== undefined ? signClass(tone) : "text-hi")}>
           {value}
@@ -254,12 +254,12 @@ function BracketField({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <label className="flex cursor-pointer items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-lo">
+        <label className="flex cursor-pointer items-center gap-2 text-[11px] font-medium text-lo">
           <input
             type="checkbox"
             checked={on}
             onChange={(e) => onChange(e.target.checked ? chips[1] : null)}
-            className="size-3.5 accent-[#10B981]"
+            className="size-3.5 accent-[#2EBD59]"
           />
           {label}
         </label>
@@ -379,7 +379,7 @@ function FeeLedger({ currency, market }: { currency: "INR" | "USD"; market: "ind
   const last = me.fills[me.fills.length - 1];
   return (
     <section className="flex flex-col gap-2 p-4">
-      <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Cost ledger</span>
+      <span className="text-[11px] font-medium text-lo">Cost ledger</span>
       <ul className="flex flex-col gap-1 text-[11px]">
         {keys.map((k) => (
           <li key={k} className="flex justify-between">

@@ -131,7 +131,6 @@ export interface MarketConfig {
   minTradesBlitz: number;
   minTradesTournament: number;
   hero: {
-    eyebrow: string;
     headline: string;
     sub: string;
     capitalLabel: string;
@@ -172,9 +171,8 @@ export const MARKETS: Record<MarketMode, MarketConfig> = {
     minTradesBlitz: 3,
     minTradesTournament: 10,
     hero: {
-      eyebrow: "Trading e-sports · Skill-based · Zero real money",
-      headline: "Out-trade India's sharpest minds. Blind.",
-      sub: "Ten-minute battles on lagged historical Nifty, Bank Nifty and large-cap replays. The ticker and date stay hidden until the bell. Climb the Elo ladder and unlock prop-desk interviews.",
+      headline: "Ten-minute trading battles on hidden Indian market history",
+      sub: "Trade a past Nifty, Bank Nifty or large-cap session with the ticker and date hidden, against a rival on the same chart. Your Elo climbs on skill, and the best records reach partner prop desks.",
       capitalLabel: "₹5,00,000 paper capital per match",
     },
     aspiration: {
@@ -221,9 +219,8 @@ export const MARKETS: Record<MarketMode, MarketConfig> = {
     minTradesBlitz: 3,
     minTradesTournament: 10,
     hero: {
-      eyebrow: "Forex & commodity arena · Broker-sponsored",
-      headline: "Trade the replay. Win the arena.",
-      sub: "Blind historical battles on EUR/USD, GBP/USD, Gold and US100. Fair-play ranking blends return, drawdown, consistency and an anti-hedging integrity check. Pure profit doesn't win here, skill does.",
+      headline: "Ten-minute trading battles on hidden forex and gold history",
+      sub: "Trade a past EUR/USD, GBP/USD, gold or US100 session with the ticker and date hidden. Rankings weigh return against drawdown and consistency, and hedged accounts get flagged.",
       capitalLabel: "$100,000 virtual capital per tournament",
     },
     aspiration: {

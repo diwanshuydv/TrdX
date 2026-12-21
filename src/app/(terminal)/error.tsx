@@ -7,7 +7,7 @@ export default function TerminalError({ reset }: { error: Error & { digest?: str
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-canvas px-5 text-center">
       <AlertTriangle className="size-6 text-gold" />
-      <h1 className="text-xl font-semibold tracking-tight">The terminal crashed.</h1>
+      <h1 className="text-xl font-medium tracking-tight">The terminal crashed.</h1>
       <p className="max-w-sm text-sm text-mid">The match was not scored. Reload to try again, or head back to the lobby.</p>
       <div className="flex gap-2">
         <Button variant="secondary" onClick={reset}>

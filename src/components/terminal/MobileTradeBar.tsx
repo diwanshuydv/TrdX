@@ -23,7 +23,7 @@ export function MobileTradeBar() {
       <button
         type="button"
         onClick={() => market("buy")}
-        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-profit text-sm font-semibold text-[#04140E] active:scale-[0.98]"
+        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-profit text-sm font-medium text-[#04140E] active:scale-[0.98]"
       >
         <ArrowUpRight className="size-4" />
         Buy
@@ -31,13 +31,13 @@ export function MobileTradeBar() {
       <button
         type="button"
         onClick={() => market("sell")}
-        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-loss text-sm font-semibold text-white active:scale-[0.98]"
+        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-loss text-sm font-medium text-white active:scale-[0.98]"
       >
         <ArrowDownRight className="size-4" />
         Sell
       </button>
       <div className="flex min-w-[84px] flex-col items-end px-1">
-        <span className="text-[9px] uppercase tracking-[0.1em] text-lo">{me.position.qty === 0 ? "Flat" : "Open P&L"}</span>
+        <span className="text-[9px] text-lo">{me.position.qty === 0 ? "Flat" : "Open P&L"}</span>
         <span className={cn("num text-xs font-medium", signClass(unreal))}>{formatMoney(unreal, currency, { signed: true })}</span>
       </div>
       <button

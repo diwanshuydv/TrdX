@@ -77,20 +77,20 @@ export function PricingPage() {
         )}
       </div>
 
-      <Section eyebrow="Compare plans" title="Everything in Pro, line by line." className="pb-16">
+      <Section title="Compare plans" className="pb-16">
         <div className="overflow-x-auto rounded-2xl border border-line">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-surface">
               <tr className="border-b border-line text-left">
-                <th className="px-5 py-3 text-[11px] font-medium uppercase tracking-[0.1em] text-lo">Feature</th>
-                <th className="px-5 py-3 text-[11px] font-medium uppercase tracking-[0.1em] text-lo">Free</th>
-                <th className="px-5 py-3 text-[11px] font-medium uppercase tracking-[0.1em] text-gold">Pro</th>
+                <th className="px-5 py-3 text-[11px] font-medium text-lo">Feature</th>
+                <th className="px-5 py-3 text-[11px] font-medium text-lo">Free</th>
+                <th className="px-5 py-3 text-[11px] font-medium text-gold">Pro</th>
               </tr>
             </thead>
             {COMPARE.map((g) => (
               <tbody key={g.group}>
                 <tr className="border-b border-line bg-canvas">
-                  <td colSpan={3} className="px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-faint">
+                  <td colSpan={3} className="px-5 py-2 text-[11px] font-medium text-faint">
                     {g.group}
                   </td>
                 </tr>
@@ -111,7 +111,7 @@ export function PricingPage() {
         </div>
       </Section>
 
-      <Section eyebrow="FAQ" title="Questions, answered." className="pb-8">
+      <Section title="Questions" className="pb-8">
         <div className="flex max-w-3xl flex-col divide-y divide-line rounded-2xl border border-line">
           {FAQ.map(([q, a]) => (
             <FaqItem key={q} q={q} a={a} />
@@ -209,7 +209,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
         className="w-full max-w-md overflow-hidden border border-line-strong bg-surface shadow-pop sm:rounded-2xl"
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 id="checkout-title" className="flex items-center gap-2 text-[15px] font-semibold">
+          <h2 id="checkout-title" className="flex items-center gap-2 text-[15px] font-medium">
             <Sparkles className="size-4 text-gold" />
             {stage === "done" ? "Welcome to Pro" : "Upgrade to TrdX Pro"}
           </h2>
@@ -231,7 +231,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
               >
                 <Check className="size-7 text-gold" />
               </motion.span>
-              <p className="text-lg font-semibold">You&apos;re Pro.</p>
+              <p className="text-lg font-medium">You&apos;re Pro.</p>
               <p className="text-sm text-mid">Unlimited ranked battles, full post-mortems and advanced packs are unlocked.</p>
               <Button onClick={onClose} variant="gold" className="w-full">
                 Start trading
@@ -250,7 +250,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
                 ]}
               />
               <div className="flex flex-col gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Payment method</span>
+                <span className="text-[11px] font-medium text-lo">Payment method</span>
                 <div className={cn("grid gap-2", methods.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
                   {methods.map((mt) => (
                     <button
@@ -291,7 +291,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
                 )}
                 <div className="mt-1 flex justify-between border-t border-line pt-2">
                   <dt className="text-mid">Total due today</dt>
-                  <dd className="font-semibold text-hi">{m.money(total, { decimals: 2 })}</dd>
+                  <dd className="font-medium text-hi">{m.money(total, { decimals: 2 })}</dd>
                 </div>
               </dl>
               <Button variant="gold" size="lg" onClick={pay} disabled={stage === "processing"}>

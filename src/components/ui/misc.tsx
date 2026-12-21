@@ -28,7 +28,7 @@ export function Stat({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-lo">{label}</span>
+      <span className="text-[11px] font-medium text-lo">{label}</span>
       <span className={cn("num text-lg font-medium text-hi", valueClassName)}>{value}</span>
       {hint && <span className="text-xs text-lo">{hint}</span>}
     </div>
@@ -51,7 +51,6 @@ export function Tooltip({ content, children, className }: { content: ReactNode; 
 
 export function Section({
   id,
-  eyebrow,
   title,
   sub,
   children,
@@ -59,7 +58,6 @@ export function Section({
   align = "left",
 }: {
   id?: string;
-  eyebrow?: ReactNode;
   title?: ReactNode;
   sub?: ReactNode;
   children: ReactNode;
@@ -68,15 +66,14 @@ export function Section({
 }) {
   return (
     <section id={id} className={cn("relative mx-auto w-full max-w-7xl scroll-mt-20 px-5 sm:px-8", className)}>
-      {(eyebrow || title || sub) && (
-        <header className={cn("mb-10 flex max-w-2xl flex-col gap-3", align === "center" && "mx-auto items-center text-center")}>
-          {eyebrow && <span className="text-xs font-medium uppercase tracking-[0.14em] text-lo">{eyebrow}</span>}
+      {(title || sub) && (
+        <header className={cn("mb-12 flex max-w-2xl flex-col gap-4", align === "center" && "mx-auto items-center text-center")}>
           {title && (
-            <h2 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-hi sm:text-[40px] sm:leading-[1.1]">
+            <h2 className="text-balance text-3xl font-medium tracking-[-0.025em] text-hi sm:text-[40px] sm:leading-[1.1]">
               {title}
             </h2>
           )}
-          {sub && <p className="text-balance text-[15px] leading-relaxed text-mid">{sub}</p>}
+          {sub && <p className="max-w-xl text-balance text-base leading-relaxed text-mid">{sub}</p>}
         </header>
       )}
       {children}

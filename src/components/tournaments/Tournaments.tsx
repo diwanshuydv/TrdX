@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   BadgeCheck,
-  Briefcase,
   Check,
   ChevronDown,
   Clock,
@@ -21,7 +20,6 @@ import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Section } from "@/components/ui/misc";
-import { ModeSwitcher } from "@/components/shell/ModeSwitcher";
 import { cn } from "@/lib/cn";
 import { easeOut, fade } from "@/lib/design/motion";
 import { encodeMatchId, FORMATS, randomRoom, type MatchFormatId } from "@/lib/engine/formats";
@@ -95,25 +93,21 @@ export function Tournaments({ pools }: { pools: Record<MarketMode, string[]> }) 
 
   return (
     <Section
-      eyebrow={mode === "india" ? "Leagues & talent pipeline" : "Sponsored arenas & funded evaluations"}
-      title={mode === "india" ? "Compete for your campus. Get noticed by desks." : "Compete for sponsor-funded prizes."}
+      title={mode === "india" ? "Leagues and the prop-desk pipeline" : "Sponsored tournaments and funded evaluations"}
       sub={
         mode === "india"
-          ? "Skill-only leagues with zero entry fees and zero cash pools. Rewards are recognition, scorecards and career pathways."
-          : "Free and subscriber-entry tournaments with prize pools funded entirely by partner brokers, ranked on the Composite Arena Score with anti-hedging enforcement."
+          ? "Skill-only leagues with no entry fees and no cash pools. Rewards are recognition, scorecards and a route to partner desks."
+          : "Prize pools are funded by partner brokers and ranked on the Composite Arena Score, with hedged accounts flagged."
       }
       className="pt-12 pb-8"
     >
-      <div className="mb-8">
-        <ModeSwitcher />
-      </div>
       <AnimatePresence mode="wait">
         <motion.div key={mode} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={fade} className="flex flex-col gap-12">
           {mode === "india" ? (
             <>
               <Pipeline />
               <div className="flex flex-col gap-4">
-                <h2 className="text-lg font-semibold tracking-tight">Active leagues</h2>
+                <h2 className="text-lg font-medium tracking-tight">Active leagues</h2>
                 <div className="grid gap-4 lg:grid-cols-3">
                   {INDIA_LEAGUES.map((l, i) => (
                     <LeagueCard key={l.id} l={l} i={i} now={now} mountedAt={mountedAt} onPlay={() => qualifier(l.format)} />
@@ -124,7 +118,7 @@ export function Tournaments({ pools }: { pools: Record<MarketMode, string[]> }) 
           ) : (
             <>
               <div className="flex flex-col gap-4">
-                <h2 className="text-lg font-semibold tracking-tight">Broker-sponsored USD tournaments</h2>
+                <h2 className="text-lg font-medium tracking-tight">Broker-sponsored USD tournaments</h2>
                 <div className="grid gap-4 lg:grid-cols-3">
                   {GLOBAL_CASH.map((t, i) => (
                     <CashCard key={t.id} t={t} i={i} now={now} mountedAt={mountedAt} onPlay={() => qualifier(t.format)} />
@@ -133,7 +127,7 @@ export function Tournaments({ pools }: { pools: Record<MarketMode, string[]> }) 
                 <FairPlayRules />
               </div>
               <div className="flex flex-col gap-4">
-                <h2 className="text-lg font-semibold tracking-tight">Partner prop-evaluation challenges</h2>
+                <h2 className="text-lg font-medium tracking-tight">Partner prop-evaluation challenges</h2>
                 <div className="grid gap-4 lg:grid-cols-2">
                   {PROP_CHALLENGES.map((p) => (
                     <PropCard key={p.id} p={p} onPlay={() => qualifier("blitz")} />
@@ -186,7 +180,7 @@ function LeagueCard({ l, i, now, mountedAt, onPlay }: { l: League; i: number; no
         <Countdown minutes={l.startsInMinutes} now={now} mountedAt={mountedAt} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-[17px] font-semibold tracking-tight">{l.title}</h3>
+        <h3 className="text-[17px] font-medium tracking-tight">{l.title}</h3>
         <p className="text-sm text-lo">{l.blurb}</p>
       </div>
       <div className="num flex flex-wrap gap-x-4 gap-y-1 text-xs text-lo">
@@ -248,8 +242,8 @@ function CashCard({
         <Countdown minutes={t.startsInMinutes} now={now} mountedAt={mountedAt} />
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="text-[17px] font-semibold tracking-tight">{t.title}</h3>
-        <span className="num text-3xl font-semibold text-hi">{formatMoney(t.pool, "USD")}</span>
+        <h3 className="text-[17px] font-medium tracking-tight">{t.title}</h3>
+        <span className="num text-3xl font-medium text-hi">{formatMoney(t.pool, "USD")}</span>
         <span className="text-xs text-lo">Prize pool funded by {t.sponsor}</span>
       </div>
       <ul className="flex flex-col">
@@ -323,7 +317,7 @@ function FairPlayRules() {
 
 function Criterion({ label, value, target, pct, done }: { label: string; value: string; target: string; pct: number; done: boolean }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-canvas/50 p-4">
+    <div className="flex flex-col gap-2 bg-surface p-6">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-sm text-hi">
           {done ? <BadgeCheck className="size-4 text-profit" /> : <Target className="size-4 text-lo" />}
@@ -331,7 +325,7 @@ function Criterion({ label, value, target, pct, done }: { label: string; value: 
         </span>
         <span className="num text-xs text-lo">target {target}</span>
       </div>
-      <span className="num text-2xl font-semibold text-hi">{value}</span>
+      <span className="num text-2xl font-medium text-hi">{value}</span>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
         <motion.div
           className={cn("h-full rounded-full", done ? "bg-profit" : "bg-gold")}
@@ -359,18 +353,14 @@ function Pipeline() {
   const met = [eloOk, battlesOk, ddOk, !flagged].filter(Boolean).length;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop" aria-labelledby="pipeline">
+    <section className="overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="pipeline">
       <div className="flex flex-col gap-4 border-b border-line p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-lo">
-            <Briefcase className="size-3.5" />
-            Prop-Desk Talent Pipeline
-          </span>
-          <h2 id="pipeline" className="text-2xl font-semibold tracking-tight">
-            Your path to a desk interview
+          <h2 id="pipeline" className="text-2xl font-medium tracking-tight">
+            Prop-desk talent pipeline
           </h2>
           <p className="max-w-2xl text-sm text-mid">
-            Meet all four criteria to unlock a verified skill scorecard and fast-track interview invitations from partner registered prop trading desks.
+            Meet all four criteria to unlock a verified skill scorecard and interview invitations from partner registered prop desks.
           </p>
         </div>
         <div className="flex flex-col items-start gap-2 lg:items-end">
@@ -389,7 +379,7 @@ function Pipeline() {
           </Button>
         </div>
       </div>
-      <div className="grid gap-3 p-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
         <Criterion
           label="Elo rating"
           value={hydrated ? String(user.elo) : "—"}
@@ -436,10 +426,10 @@ function PropCard({ p, onPlay }: { p: PropChallenge; onPlay: () => void }) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-lo">{p.sponsor}</span>
-          <h3 className="text-[17px] font-semibold tracking-tight">{p.title}</h3>
+          <h3 className="text-[17px] font-medium tracking-tight">{p.title}</h3>
         </div>
         <div className="flex flex-col items-end">
-          <span className="num text-xl font-semibold text-hi">{formatMoney(p.account, "USD")}</span>
+          <span className="num text-xl font-medium text-hi">{formatMoney(p.account, "USD")}</span>
           <span className="text-[11px] text-lo">funded evaluation account</span>
         </div>
       </div>

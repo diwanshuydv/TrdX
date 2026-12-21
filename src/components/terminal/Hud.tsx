@@ -63,8 +63,8 @@ export function Hud({ onExit }: { onExit: () => void }) {
       <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto">
         <span
           className={cn(
-            "num min-w-[76px] rounded-md border px-2.5 py-1 text-center text-lg font-semibold tabular-nums",
-            low ? "animate-pulse-dot border-loss/40 bg-loss-soft text-loss" : "border-line bg-surface-2 text-hi",
+            "num min-w-[76px] rounded-md border px-2.5 py-1 text-center text-lg font-medium tabular-nums",
+            low ? "border-loss/40 bg-loss-soft text-loss" : "border-line bg-surface-2 text-hi",
           )}
           aria-label="Time remaining"
           role="timer"

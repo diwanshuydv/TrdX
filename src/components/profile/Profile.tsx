@@ -120,7 +120,7 @@ export function Profile() {
       {/* Header */}
       <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex items-center gap-5">
-          <div className="relative flex size-16 items-center justify-center rounded-2xl border border-line-strong bg-surface-2 text-xl font-semibold">
+          <div className="relative flex size-16 items-center justify-center rounded-2xl border border-line-strong bg-surface-2 text-xl font-medium">
             {user.displayName
               .split(" ")
               .map((p) => p[0])
@@ -166,7 +166,7 @@ export function Profile() {
             </form>
           ) : (
             <div className="flex flex-col gap-1.5">
-              <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
+              <h1 className="flex items-center gap-2 text-3xl font-medium tracking-tight">
                 {hydrated ? user.displayName : "—"}
                 <button
                   type="button"
@@ -220,8 +220,8 @@ export function Profile() {
             transition={{ duration: 0.35, delay: i * 0.04, ease: easeOut }}
             className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4"
           >
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">{s.k}</span>
-            <span className={cn("num text-2xl font-semibold", s.tone !== undefined ? signClass(s.tone) : "text-hi")}>{s.v}</span>
+            <span className="text-[11px] font-medium text-lo">{s.k}</span>
+            <span className={cn("num text-2xl font-medium", s.tone !== undefined ? signClass(s.tone) : "text-hi")}>{s.v}</span>
             <span className="text-xs text-lo">{s.sub}</span>
           </motion.div>
         ))}
@@ -265,7 +265,7 @@ export function Profile() {
         <div className="rounded-2xl border border-line bg-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="text-[15px] font-semibold tracking-tight">Behavioural heatmap</h3>
+              <h3 className="text-[15px] font-medium tracking-tight">Behavioural heatmap</h3>
               <p className="text-xs text-lo">Win rate by direction and session type</p>
             </div>
             <div className="num flex gap-4 text-xs text-lo">
@@ -290,7 +290,7 @@ export function Profile() {
           </div>
           <div className="mt-3 flex items-center gap-2 text-[11px] text-lo">
             <span>0%</span>
-            <span className="h-2 w-28 rounded-full bg-gradient-to-r from-[rgba(16,185,129,0.06)] to-[rgba(16,185,129,0.85)]" />
+            <span className="h-2 w-28 rounded-full bg-gradient-to-r from-[rgba(46, 189, 89,0.06)] to-[rgba(46, 189, 89,0.85)]" />
             <span>100% win rate</span>
           </div>
           {formatStats.length > 1 && (
@@ -305,7 +305,7 @@ export function Profile() {
         {/* Scorecard */}
         <div className="flex flex-col gap-4 rounded-2xl border border-line-strong bg-surface p-5 shadow-pop">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Verified skill scorecard</span>
+            <span className="text-[11px] font-medium text-lo">Verified skill scorecard</span>
             {verified ? (
               <Badge tone="profit">
                 <BadgeCheck className="size-3" />
@@ -366,7 +366,7 @@ export function Profile() {
       <div className="overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-surface">
-            <tr className="border-b border-line text-left text-[11px] uppercase tracking-[0.1em] text-lo">
+            <tr className="border-b border-line text-left text-[11px] text-lo">
               {["Result", "Scenario", "Format", "Return", "Score", "Max DD", "Trades", "Elo", "Archetype"].map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">
                   {h}
@@ -380,7 +380,7 @@ export function Profile() {
                 <td className="px-4 py-2.5">
                   <span
                     className={cn(
-                      "num inline-flex size-6 items-center justify-center rounded text-xs font-semibold",
+                      "num inline-flex size-6 items-center justify-center rounded text-xs font-medium",
                       h.outcome === 1 ? "bg-profit-soft text-profit" : h.outcome === 0 ? "bg-loss-soft text-loss" : "bg-gold-soft text-gold",
                     )}
                   >
@@ -418,7 +418,7 @@ function ChartCard({ title, sub, children }: { title: string; sub: string; child
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
       <div>
-        <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
+        <h3 className="text-[15px] font-medium tracking-tight">{title}</h3>
         <p className="text-xs text-lo">{sub}</p>
       </div>
       <div className="h-56">{children}</div>
@@ -435,9 +435,9 @@ function HeatRow({ dir, cells }: { dir: "long" | "short"; cells: { f: MatchForma
           key={c.f}
           title={c.rate === null ? "No trades" : `${Math.round(c.rate * 100)}% win rate over ${c.trades} trades`}
           className="flex h-16 flex-col items-center justify-center gap-0.5 rounded-[4px]"
-          style={{ backgroundColor: c.rate === null ? "rgba(255,255,255,0.03)" : `rgba(16,185,129,${0.06 + c.rate * 0.79})` }}
+          style={{ backgroundColor: c.rate === null ? "rgba(255,255,255,0.03)" : `rgba(46, 189, 89,${0.06 + c.rate * 0.79})` }}
         >
-          <span className={cn("num text-sm font-semibold", c.rate !== null && c.rate > 0.55 ? "text-canvas" : "text-hi")}>
+          <span className={cn("num text-sm font-medium", c.rate !== null && c.rate > 0.55 ? "text-canvas" : "text-hi")}>
             {c.rate === null ? "—" : `${Math.round(c.rate * 100)}%`}
           </span>
           <span className={cn("num text-[10px]", c.rate !== null && c.rate > 0.55 ? "text-canvas/70" : "text-lo")}>

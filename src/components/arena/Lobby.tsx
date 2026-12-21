@@ -2,13 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, EyeOff, Eye, Flame, Gauge, Link2, Lock, MessageCircle, Play, Swords, Timer, Users, Zap } from "lucide-react";
+import { Check, Copy, EyeOff, Eye, Link2, MessageCircle, Play, Swords } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Kbd } from "@/components/ui/misc";
-import { TierBadge } from "@/components/ui/TierBadge";
-import { ModeSwitcher } from "@/components/shell/ModeSwitcher";
+import { Redacted } from "@/components/ui/Redacted";
 import { todayKey } from "@/lib/util/date";
 import { cn } from "@/lib/cn";
 import { easeOut, fade, spring } from "@/lib/design/motion";
@@ -23,7 +22,6 @@ export interface LobbyPack extends ScenarioPack {
   difficulties: Difficulty[];
 }
 
-const FORMAT_ICON: Record<MatchFormatId, typeof Zap> = { scalper: Zap, blitz: Flame, macro: Gauge };
 const DIFF_TONE: Record<Difficulty, "neutral" | "gold" | "loss"> = { Medium: "neutral", Hard: "gold", Extreme: "loss" };
 
 function pick<T>(arr: T[]): T {
@@ -67,15 +65,12 @@ export function Lobby({
       {/* Header */}
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-3">
-          <span className="text-xs font-medium uppercase tracking-[0.14em] text-lo">Arena lobby</span>
-          <h1 className="text-4xl font-semibold tracking-[-0.03em]">Pick your battle.</h1>
-          <p className="max-w-xl text-[15px] text-mid">
-            Every match is a masked historical session against a live opponent ghost. Same tape, same clock, ranked on skill.
+          <h1 className="text-4xl font-medium tracking-[-0.03em]">Arena</h1>
+          <p className="max-w-xl text-base text-mid">
+            Every match is a hidden historical session against a rival trading the same tape on the same clock.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <ModeSwitcher />
-          {hydrated && <TierBadge rating={user.elo} />}
           <Badge tone={left > 0 ? "profit" : "gold"}>
             {user.isPro ? "Pro · unlimited" : `${left} / ${m.freeBattlesPerDay} free battles today`}
           </Badge>
@@ -85,7 +80,7 @@ export function Lobby({
       {/* Quick play */}
       <section aria-labelledby="quick-play" className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 id="quick-play" className="text-lg font-semibold tracking-tight">
+          <h2 id="quick-play" className="text-lg font-medium tracking-tight">
             Quick-play blitz matchmaking
           </h2>
           <span className="text-xs text-lo">
@@ -101,7 +96,6 @@ export function Lobby({
         <div className="grid gap-4 md:grid-cols-3">
           {(Object.keys(FORMATS) as MatchFormatId[]).map((id, i) => {
             const f = FORMATS[id];
-            const Icon = FORMAT_ICON[id];
             const flagship = id === "blitz";
             return (
               <motion.div
@@ -110,31 +104,19 @@ export function Lobby({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: i * 0.05, ease: easeOut }}
                 className={cn(
-                  "group relative flex flex-col gap-5 overflow-hidden rounded-2xl border p-5 transition-colors",
-                  flagship ? "border-line-strong bg-surface shadow-pop" : "border-line bg-surface/60 hover:border-line-strong",
+                  "group relative flex flex-col gap-6 overflow-hidden rounded-2xl border p-6 transition-colors",
+                  flagship ? "border-line-strong bg-surface" : "border-line bg-surface/50 hover:border-line-strong",
                 )}
               >
-                {flagship && <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-profit/60 to-transparent" />}
-                <div className="flex items-start justify-between">
-                  <span className="flex size-10 items-center justify-center rounded-xl border border-line bg-surface-2">
-                    <Icon className={cn("size-5", flagship ? "text-profit" : "text-mid")} />
-                  </span>
-                  <span className="num flex items-center gap-1 text-sm text-mid">
-                    <Timer className="size-3.5 text-lo" />
-                    {String(f.minutes).padStart(2, "0")}:00
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <h3 className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
-                    {f.label}
-                    {flagship && <Badge tone="profit" className="h-5 px-2 text-[10px]">Ranked</Badge>}
+                <span className="num text-[40px] leading-none font-medium tracking-[-0.02em] text-hi">
+                  {String(f.minutes).padStart(2, "0")}:00
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-base font-medium text-hi">
+                    {f.label.replace(/^\d+-min /, "")}
+                    {flagship && <span className="ml-2 text-xs font-normal text-lo">Ranked default</span>}
                   </h3>
                   <p className="text-sm text-lo">{f.blurb}</p>
-                </div>
-                <div className="num flex gap-4 text-[11px] text-lo">
-                  <span>{f.tradingBars} candles</span>
-                  <span>1x–10x replay</span>
-                  <span>{m.money(m.startingCapital, { compact: true })}</span>
                 </div>
                 <Button variant={flagship ? "primary" : "secondary"} onClick={() => play(id)} disabled={pool.length === 0}>
                   <Play className="size-4 fill-current" />
@@ -150,7 +132,7 @@ export function Lobby({
       <section aria-labelledby="packs" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="packs" className="text-lg font-semibold tracking-tight">
+            <h2 id="packs" className="text-lg font-medium tracking-tight">
               Scenario packs
             </h2>
             <p className="text-sm text-lo">Narrow matchmaking to one kind of market. Events inside a pack always stay masked.</p>
@@ -196,7 +178,7 @@ export function Lobby({
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <DuelGenerator pool={pool} format={format} setFormat={setFormat} />
         <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface/60 p-5" aria-labelledby="recent">
-          <h2 id="recent" className="text-[15px] font-semibold tracking-tight">
+          <h2 id="recent" className="text-[15px] font-medium tracking-tight">
             Recent battles
           </h2>
           {recent.length === 0 ? (
@@ -207,7 +189,7 @@ export function Lobby({
                 <li key={h.matchId} className="flex items-center gap-3 border-b border-line py-2.5 text-sm last:border-b-0">
                   <span
                     className={cn(
-                      "num flex size-7 items-center justify-center rounded-md text-xs font-semibold",
+                      "num flex size-7 items-center justify-center rounded-md text-xs font-medium",
                       h.outcome === 1 ? "bg-profit-soft text-profit" : h.outcome === 0 ? "bg-loss-soft text-loss" : "bg-gold-soft text-gold",
                     )}
                   >
@@ -273,8 +255,7 @@ function PackCard({
         <span className="flex items-center gap-1.5 text-sm font-medium text-hi">
           {blind ? (
             <>
-              <Lock className="size-3.5 text-lo" />
-              <span className="tracking-[0.2em] text-mid">▒▒▒▒▒▒▒▒</span>
+              <Redacted label="Pack title" width={96} />
             </>
           ) : (
             title
@@ -282,7 +263,7 @@ function PackCard({
         </span>
         {active && <Check className="size-4 text-profit" />}
       </div>
-      <p className="text-xs leading-relaxed text-lo">{blind ? "Pack title masked. Turn blind mode off to choose by theme." : blurb}</p>
+      <p className="text-xs leading-relaxed text-lo">{blind ? "Turn blind mode off to choose by theme" : blurb}</p>
       <div className="mt-auto flex flex-wrap items-center gap-1.5">
         <span className="num text-[11px] text-faint">
           {count} scenario{count === 1 ? "" : "s"}
@@ -316,7 +297,7 @@ function DuelGenerator({
 
   const room = matchId ? parseMatchId(matchId)?.room.toUpperCase() : null;
   const message = link
-    ? `⚔️ ${user.displayName} challenged you to a blind trading duel on TrdX: ${FORMATS[format].label}, same chart, same clock. Ticker hidden until the bell. Room ${room}: ${link}`
+    ? `${user.displayName} challenged you to a blind trading duel on TrdX: ${FORMATS[format].label}, same chart, same clock. Ticker hidden until the bell. Room ${room}: ${link}`
     : "";
 
   const generate = () => {
@@ -339,22 +320,18 @@ function DuelGenerator({
   };
 
   return (
-    <section id="duel" className="scroll-mt-24 overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop" aria-labelledby="duel-title">
+    <section id="duel" className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="duel-title">
       <div className="flex flex-col gap-1 border-b border-line p-5">
-        <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-lo">
-          <Users className="size-3.5" />
-          1v1 friend duel
-        </span>
-        <h2 id="duel-title" className="text-xl font-semibold tracking-tight">
-          Challenge a friend to the exact same tape.
+        <h2 id="duel-title" className="text-xl font-medium tracking-tight">
+          Challenge a friend
         </h2>
-        <p className="text-sm text-lo">Both players get the identical blind scenario and ghost. Duels never use your free allowance.</p>
+        <p className="text-sm text-lo">You both get the same hidden scenario and the same rival. Duels never use your daily allowance.</p>
       </div>
 
       <div className="grid gap-5 p-5 md:grid-cols-2">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Format</span>
+            <span className="text-[11px] font-medium text-lo">Format</span>
             <div className="grid grid-cols-3 gap-1.5">
               {(Object.keys(FORMATS) as MatchFormatId[]).map((id) => (
                 <button
@@ -384,8 +361,8 @@ function DuelGenerator({
             {link && (
               <motion.div key={matchId} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={fade} className="flex flex-col gap-3">
                 <div className="flex items-center justify-between rounded-xl border border-line bg-canvas px-4 py-3">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-lo">Room code</span>
-                  <span className="num text-xl font-semibold tracking-[0.25em] text-hi">{room}</span>
+                  <span className="text-[11px] text-lo">Room code</span>
+                  <span className="num text-xl font-medium tracking-[0.25em] text-hi">{room}</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-lg border border-line bg-canvas p-1.5 pl-3">
                   <Link2 className="size-3.5 shrink-0 text-lo" />
@@ -424,7 +401,7 @@ function DuelGenerator({
           </AnimatePresence>
 
           <div className="mt-1 flex flex-col gap-2 border-t border-line pt-4">
-            <label htmlFor="join" className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">
+            <label htmlFor="join" className="text-[11px] font-medium text-lo">
               Got a link? Join a duel
             </label>
             <div className="flex gap-2">
@@ -448,14 +425,14 @@ function DuelGenerator({
 
         {/* WhatsApp preview */}
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-lo">Share preview</span>
+          <span className="text-[11px] font-medium text-lo">Share preview</span>
           <div className="flex flex-1 flex-col justify-end rounded-xl border border-line bg-[#0b141a] p-4">
             <div className="ml-auto max-w-[92%] rounded-lg rounded-tr-none bg-[#005c4b] p-1.5 shadow-sm">
               <div className="overflow-hidden rounded-md bg-[#025144]">
-                <div className="flex aspect-[1.91/1] flex-col justify-between bg-[#080A0F] p-3">
-                  <span className="text-[10px] font-semibold text-white">TrdX · Blind Duel</span>
-                  <span className="num text-lg font-semibold text-[#10B981]">{FORMATS[format].label}</span>
-                  <span className="flex items-center gap-1 text-[10px] text-[#A3ABBD]">
+                <div className="flex aspect-[1.91/1] flex-col justify-between bg-[#060918] p-3">
+                  <span className="text-[10px] font-medium text-white">TrdX · Blind Duel</span>
+                  <span className="num text-lg font-medium text-[#2EBD59]">{FORMATS[format].label}</span>
+                  <span className="flex items-center gap-1 text-[10px] text-[#A4AEC4]">
                     <EyeOff className="size-3" /> Ticker &amp; date hidden until the bell
                   </span>
                 </div>
@@ -465,7 +442,7 @@ function DuelGenerator({
                 </div>
               </div>
               <p className="px-1.5 pt-1.5 text-[12px] leading-snug text-[#e9edef] [overflow-wrap:anywhere]">
-                {message || "⚔️ Generate a room to preview the invite your friend will receive."}
+                {message || "Generate a room to preview the invite your friend will receive"}
               </p>
               <p className="num px-1.5 text-right text-[10px] text-[#8fbfb3]">now ✓✓</p>
             </div>

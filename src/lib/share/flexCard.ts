@@ -29,13 +29,13 @@ export interface FlexCardData {
 const W = 1080;
 const H = 1350;
 const C = {
-  bg: "#080A0F",
-  surface: "#0F131C",
+  bg: "#060918",
+  surface: "#0C1122",
   line: "rgba(255,255,255,0.08)",
-  hi: "#F3F5F9",
-  mid: "#A3ABBD",
-  lo: "#6B7386",
-  profit: "#10B981",
+  hi: "#F3F6FB",
+  mid: "#A4AEC4",
+  lo: "#6C7691",
+  profit: "#2EBD59",
   loss: "#EF4444",
   gold: "#F59E0B",
 };
@@ -59,6 +59,37 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 }
 
 const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "");
+
+const WORDMARK_SRC = "/brand/trdx-wordmark.png";
+const WORDMARK_RATIO = 842 / 240;
+let wordmark: Promise<HTMLImageElement | null> | null = null;
+
+function loadWordmark(): Promise<HTMLImageElement | null> {
+  wordmark ??= new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = WORDMARK_SRC;
+  });
+  return wordmark;
+}
+
+/** Draws the TrdX wordmark with its cap height sitting on `baseline`; returns the drawn width. */
+async function drawWordmark(ctx: CanvasRenderingContext2D, x: number, baseline: number, height: number, sans: string): Promise<number> {
+  const img = await loadWordmark();
+  if (img) {
+    const w = height * WORDMARK_RATIO;
+    ctx.drawImage(img, x, baseline - height, w, height);
+    return w;
+  }
+  ctx.font = `700 italic ${height}px ${sans}`;
+  ctx.fillStyle = C.profit;
+  ctx.fillText("T", x, baseline);
+  const tw = ctx.measureText("T").width;
+  ctx.fillStyle = C.hi;
+  ctx.fillText("rdX", x + tw, baseline);
+  return tw + ctx.measureText("rdX").width;
+}
 
 export async function renderFlexCard(d: FlexCardData): Promise<HTMLCanvasElement> {
   if (typeof document !== "undefined" && document.fonts?.ready) await document.fonts.ready;
@@ -91,25 +122,23 @@ export async function renderFlexCard(d: FlexCardData): Promise<HTMLCanvasElement
     ctx.stroke();
   }
   const glow = ctx.createRadialGradient(W / 2, 360, 0, W / 2, 360, 620);
-  glow.addColorStop(0, d.variant === "flex" ? "rgba(16,185,129,0.16)" : d.variant === "tilt" ? "rgba(239,68,68,0.14)" : "rgba(245,158,11,0.14)");
-  glow.addColorStop(1, "rgba(8,10,15,0)");
+  glow.addColorStop(0, d.variant === "flex" ? "rgba(46, 189, 89,0.16)" : d.variant === "tilt" ? "rgba(239,68,68,0.14)" : "rgba(245,158,11,0.14)");
+  glow.addColorStop(1, "rgba(6,9,24,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
   // Header
-  ctx.fillStyle = C.hi;
-  ctx.font = `600 40px ${sans}`;
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("TrdX", 72, 118);
+  const mark1 = await drawWordmark(ctx, 72, 120, 40, sans);
   ctx.fillStyle = C.lo;
   ctx.font = `500 24px ${sans}`;
-  ctx.fillText("BLIND REPLAY ARENA", 182, 116);
+  ctx.fillText("BLIND REPLAY ARENA", 72 + mark1 + 28, 116);
 
   const tag = d.variant === "flex" ? "FLEX" : d.variant === "tilt" ? "TILT" : "DRAW";
   ctx.font = `700 26px ${mono}`;
   const tw = ctx.measureText(tag).width + 44;
   roundRect(ctx, W - 72 - tw, 80, tw, 52, 26);
-  ctx.fillStyle = d.variant === "flex" ? "rgba(16,185,129,0.14)" : d.variant === "tilt" ? "rgba(239,68,68,0.14)" : "rgba(245,158,11,0.14)";
+  ctx.fillStyle = d.variant === "flex" ? "rgba(46, 189, 89,0.14)" : d.variant === "tilt" ? "rgba(239,68,68,0.14)" : "rgba(245,158,11,0.14)";
   ctx.fill();
   ctx.strokeStyle = accent;
   ctx.globalAlpha = 0.5;
@@ -147,7 +176,7 @@ export async function renderFlexCard(d: FlexCardData): Promise<HTMLCanvasElement
     const px = (i: number) => sx + pad + (i / (eq.length - 1)) * (sw - pad * 2);
     const py = (v: number) => sy + pad + (1 - (v - min) / Math.max(1e-9, max - min)) * (sh - pad * 2);
     const area = ctx.createLinearGradient(0, sy, 0, sy + sh);
-    area.addColorStop(0, d.returnPct < 0 ? "rgba(239,68,68,0.25)" : "rgba(16,185,129,0.25)");
+    area.addColorStop(0, d.returnPct < 0 ? "rgba(239,68,68,0.25)" : "rgba(46, 189, 89,0.25)");
     area.addColorStop(1, "rgba(15,19,28,0)");
     ctx.beginPath();
     ctx.moveTo(px(0), py(eq[0]));
@@ -282,12 +311,10 @@ export async function renderScorecard(d: ScorecardData): Promise<HTMLCanvasEleme
     ctx.stroke();
   }
 
-  ctx.fillStyle = C.hi;
-  ctx.font = `600 34px ${sans}`;
-  ctx.fillText("TrdX", 64, 92);
+  const mark2 = await drawWordmark(ctx, 64, 94, 34, sans);
   ctx.fillStyle = C.lo;
   ctx.font = `500 22px ${sans}`;
-  ctx.fillText(`VERIFIED SKILL SCORECARD · ${d.market.toUpperCase()}`, 164, 90);
+  ctx.fillText(`VERIFIED SKILL SCORECARD · ${d.market.toUpperCase()}`, 64 + mark2 + 24, 90);
 
   ctx.fillStyle = C.hi;
   ctx.font = `700 64px ${sans}`;
@@ -307,7 +334,7 @@ export async function renderScorecard(d: ScorecardData): Promise<HTMLCanvasEleme
   ctx.font = `700 22px ${mono}`;
   const bw = ctx.measureText(badge).width + 40;
   roundRect(ctx, w - 64 - bw, 58, bw, 46, 23);
-  ctx.fillStyle = d.verified ? "rgba(16,185,129,0.14)" : "rgba(245,158,11,0.14)";
+  ctx.fillStyle = d.verified ? "rgba(46, 189, 89,0.14)" : "rgba(245,158,11,0.14)";
   ctx.fill();
   ctx.fillStyle = d.verified ? C.profit : C.gold;
   ctx.fillText(badge, w - 64 - bw + 20, 89);
