@@ -38,7 +38,7 @@ export function ScoreExplainer() {
   return (
     <Section
       title="Ranked on skill, not on raw profit"
-      sub="Every battle and tournament is scored from 0 to 1000. The server re-runs every fill, so a score cannot be faked."
+      sub="Every battle is scored from 0 to 1000. The server re-runs every fill from your orders instead of trusting a score sent by the browser."
       className="py-16 lg:py-20"
     >
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -55,7 +55,7 @@ export function ScoreExplainer() {
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-hi">Integrity</dt>
-              <dd className="text-lo">×1.00 when verified, ×0.85 under review, ×0.50 when hedging is flagged</dd>
+              <dd className="text-lo">×1.00 when verified, ×0.85 under review, ×0.50 when flagged</dd>
             </div>
           </dl>
         </div>

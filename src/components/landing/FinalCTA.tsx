@@ -14,7 +14,7 @@ export function FinalCTA() {
             Your first blind battle takes ten minutes
           </h2>
           <p className="text-base text-mid">
-            {m.hero.capitalLabel}. No deposit and no card, just a hidden chart and a rival on the same tape.
+            {m.hero.capitalLabel}. No deposit and no card, just a hidden chart and a simulated rival on the same tape.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

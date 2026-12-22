@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Kbd } from "@/components/ui/misc";
 import { Redacted } from "@/components/ui/Redacted";
 import { todayKey } from "@/lib/util/date";
+import { SITE_HOST } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { easeOut, fade, spring } from "@/lib/design/motion";
 import { encodeMatchId, FORMATS, parseMatchId, randomRoom, type MatchFormatId } from "@/lib/engine/formats";
@@ -67,7 +68,7 @@ export function Lobby({
         <div className="flex flex-col gap-3">
           <h1 className="text-4xl font-medium tracking-[-0.03em]">Arena</h1>
           <p className="max-w-xl text-base text-mid">
-            Every match is a hidden historical session against a rival trading the same tape on the same clock.
+            Every match is a hidden historical session against a simulated rival trading the same tape on the same clock.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -325,7 +326,7 @@ function DuelGenerator({
         <h2 id="duel-title" className="text-xl font-medium tracking-tight">
           Challenge a friend
         </h2>
-        <p className="text-sm text-lo">You both get the same hidden scenario and the same rival. Duels never use your daily allowance.</p>
+        <p className="text-sm text-lo">You both play the same hidden scenario against the same simulated rival, then compare scores. Duels never use your daily allowance.</p>
       </div>
 
       <div className="grid gap-5 p-5 md:grid-cols-2">
@@ -438,7 +439,7 @@ function DuelGenerator({
                 </div>
                 <div className="px-2.5 py-2">
                   <p className="text-[11px] font-medium text-[#e9edef]">You&apos;ve been challenged to a trading duel</p>
-                  <p className="text-[10px] text-[#8696a0]">trdx.app</p>
+                  <p className="text-[10px] text-[#8696a0]">{SITE_HOST}</p>
                 </div>
               </div>
               <p className="px-1.5 pt-1.5 text-[12px] leading-snug text-[#e9edef] [overflow-wrap:anywhere]">

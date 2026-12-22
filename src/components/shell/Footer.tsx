@@ -28,9 +28,10 @@ const COLUMNS = [
   {
     title: "Company",
     links: [
-      { href: "/tournaments", label: "Partners and sponsors" },
-      { href: "/#fair-play", label: "Fair-play policy" },
       { href: "/pricing", label: "Pricing" },
+      { href: "/#fair-play", label: "Fair play" },
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
     ],
   },
 ];
@@ -81,7 +82,7 @@ export function Footer() {
             </motion.div>
           </AnimatePresence>
           <div className="mt-8 flex flex-col items-start justify-between gap-3 text-xs text-faint sm:flex-row sm:items-center">
-            <span>© 2026 {BRAND.name} Technologies. All rights reserved.</span>
+            <span>© 2026 {BRAND.name}. All rights reserved.</span>
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <a
                 href="https://www.tradingview.com/lightweight-charts/"

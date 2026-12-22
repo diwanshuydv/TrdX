@@ -4,7 +4,7 @@ import { listScripts, publicIdFor } from "@/lib/engine/scenarios";
 
 export const metadata: Metadata = {
   title: "Tournaments",
-  description: "Inter-college leagues, the prop-desk talent pipeline, broker-sponsored arenas and funded evaluations.",
+  description: "Leagues and cups planned for TrdX, and the fair-play rules they will use.",
 };
 
 export default function TournamentsPage() {

@@ -24,8 +24,8 @@ const STEPS = [
     id: "compete",
     icon: Swords,
     title: "Compete",
-    lede: "Same chart, same seconds, a live rival.",
-    body: "Your opponent trades the identical scenario in real time, or you face a ghost of their best run. Their P&L and drawdown stream beside yours.",
+    lede: "Same chart, same clock, a simulated rival.",
+    body: "A rule-based rival near your rating trades the identical scenario. Its P&L and drawdown stream beside yours.",
   },
   {
     id: "postmortem",
@@ -39,7 +39,7 @@ const STEPS = [
     icon: TrendingUp,
     title: "Climb",
     lede: "Ranked on skill, not luck.",
-    body: "The Composite Arena Score decides the winner and moves your Elo. Climb from Bronze to Grandmaster and unlock leagues, prizes and partner pipelines.",
+    body: "The Composite Arena Score decides the winner and moves your Elo. Climb from Bronze to Grandmaster and take your place on the leaderboard.",
   },
 ] as const;
 
@@ -52,7 +52,7 @@ export function HowItWorks() {
     <Section
       id="how-it-works"
       title="How a ten-minute battle works"
-      sub="Every battle runs the same loop: trade blind, race a rival, see the real session, then learn what your fills say about you."
+      sub="Every battle runs the same loop: trade blind, race a simulated rival, see the real session, then learn what your fills say about you."
       className="py-16 lg:py-20"
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -187,7 +187,7 @@ function CompetePanel() {
   return (
     <PanelFrame className="p-5">
       <div className="mb-5 flex items-center justify-between">
-        <span className="text-[11px] font-medium text-lo">Live opponent ghost</span>
+        <span className="text-[11px] font-medium text-lo">Simulated rival</span>
         <span className="num text-xs text-gold">+18 / −14 Elo</span>
       </div>
       <div className="flex flex-col gap-5">

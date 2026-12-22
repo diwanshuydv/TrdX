@@ -172,30 +172,26 @@ export const MARKETS: Record<MarketMode, MarketConfig> = {
     minTradesTournament: 10,
     hero: {
       headline: "Ten-minute trading battles on hidden Indian market history",
-      sub: "Trade a past Nifty, Bank Nifty or large-cap session with the ticker and date hidden, against a rival on the same chart. Your Elo climbs on skill, and the best records reach partner prop desks.",
+      sub: "Trade a past Nifty, Bank Nifty or large-cap session with the ticker and date hidden, against a simulated rival on the same chart. Your Elo moves on return, drawdown and discipline, not one lucky trade.",
       capitalLabel: "₹5,00,000 paper capital per match",
     },
     aspiration: {
-      title: "Prop-Desk Talent Pipeline",
-      body: "Consistent performers earn a verified skill scorecard and fast-track interview invitations from partner registered prop trading desks.",
-      bullets: [
-        "Elo 1,600+ sustained over 30 verified battles",
-        "Average max drawdown under 6%",
-        "Shareable, tamper-proof skill scorecard",
-      ],
+      title: "Verified skill scorecard",
+      body: "Consistent players earn a verified badge on their public profile and a scorecard image to share.",
+      bullets: ["30 or more ranked battles", "Average max drawdown under 6%", "No flagged battles"],
     },
     community: {
-      title: "Inter-College Trading Leagues",
-      body: "Represent your campus in seasonal team leagues across IITs, IIMs, NITs and commerce colleges. Team Elo, weekly fixtures and a national final.",
-      bullets: ["Seasonal team ladders", "Branded league sponsorships", "Campus leaderboards"],
+      title: "College teams",
+      body: "Pick a college team in Settings and your rating counts toward its average on the leaderboard.",
+      bullets: ["Team standings by average Elo", "Friend duels on the same hidden chart", "Free to join"],
     },
     compliance: {
       badge: "Non-RMG · EdTech",
       short:
-        "Skill-based educational simulation. No real money is deposited, wagered or won. Market data is historical and lagged by 90+ days.",
+        "Skill-based educational simulation. No real money is deposited, wagered or won. Scenarios are reconstructions of past sessions.",
       long: [
         "TrdX is an educational, skill-based trading simulation. It is not an online real-money game: no deposits, entry fees, wagers or cash prizes exist on the India platform.",
-        "All market data is historical, lagged by at least 90 days, and presented as synthetic reconstructions modelled on past sessions. Nothing on this platform is investment advice or a solicitation to trade securities.",
+        "Scenarios are synthetic reconstructions modelled on past sessions, not exchange data and not live prices. Nothing on this platform is investment advice or a solicitation to trade securities.",
         "Brokerage, STT, exchange charges, GST and stamp duty are simulated for realism and do not reflect any particular broker's tariff.",
       ],
     },
@@ -220,31 +216,27 @@ export const MARKETS: Record<MarketMode, MarketConfig> = {
     minTradesTournament: 10,
     hero: {
       headline: "Ten-minute trading battles on hidden forex and gold history",
-      sub: "Trade a past EUR/USD, GBP/USD, gold or US100 session with the ticker and date hidden. Rankings weigh return against drawdown and consistency, and hedged accounts get flagged.",
-      capitalLabel: "$100,000 virtual capital per tournament",
+      sub: "Trade a past EUR/USD, GBP/USD, gold or US100 session with the ticker and date hidden. Rankings weigh return against drawdown and consistency, not one lucky trade.",
+      capitalLabel: "$100,000 virtual capital per match",
     },
     aspiration: {
-      title: "Partner Prop-Evaluation Arenas",
-      body: "Top finishers earn funded evaluation challenges from partner prop firms. Scored on the Composite Arena Score, not a lucky all-in.",
-      bullets: [
-        "Funded evaluation challenges for winners",
-        "Composite score: return, drawdown, consistency",
-        "Anti-hedging and correlated-trade detection",
-      ],
+      title: "Fair-play checks",
+      body: "Every battle is re-run on the server and checked before it moves a rating.",
+      bullets: ["Fills recomputed from your orders", "Rapid flip trading flagged", "Reduced score for sitting out"],
     },
     community: {
-      title: "Broker-Sponsored USD Arenas",
-      body: "Free and subscriber-entry tournaments with prize pools funded entirely by partner brokers. No deposits, no buy-ins, no house edge.",
-      bullets: ["Sponsor-funded prize pools", "Transparent payout tables", "Fair-play integrity badge"],
+      title: "Realistic trading costs",
+      body: "Spread, commission and slippage are charged on every fill, so overtrading costs you here too.",
+      bullets: ["Spread by asset class", "Commission on each side", "Slippage that grows with volatility"],
     },
     compliance: {
       badge: "Virtual capital",
       short:
-        "Virtual capital only. Prize pools are funded by sponsoring brokers. No deposits or purchases are needed to compete.",
+        "Virtual capital only. No deposits, wagers or prizes, and no purchase is needed to compete.",
       long: [
-        "All trading on TrdX uses virtual capital. Users never deposit funds, and tournament entry never requires a purchase. Prize pools are funded entirely by sponsoring partners.",
+        "All trading on TrdX uses virtual capital. There are no deposits, entry fees, wagers or cash prizes.",
         "Historical scenarios are synthetic reconstructions modelled on past market sessions. Past performance in simulation does not indicate future results.",
-        "Nothing on this platform is investment advice. Eligibility for prizes and partner evaluations varies by jurisdiction.",
+        "Nothing on this platform is investment advice or an offer to trade any instrument.",
       ],
     },
   },

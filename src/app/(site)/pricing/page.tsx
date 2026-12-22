@@ -3,7 +3,7 @@ import { PricingPage } from "@/components/pricing/PricingPage";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Free to compete, Pro to master. ₹199/month in India, $19/month globally.",
+  description: "Everything live on TrdX today is free. Pro is planned and not on sale yet.",
 };
 
 export default function Page() {

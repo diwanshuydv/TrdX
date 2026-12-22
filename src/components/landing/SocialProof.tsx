@@ -1,19 +1,15 @@
 "use client";
 
-import { cn } from "@/lib/cn";
 import { useMarket } from "@/store/useMarket";
 
-/**
- * Proof band. Unverified figures stay as visible slots until real numbers
- * exist; replace each `[ … ]` value with a sourced figure before launch.
- */
+/** Facts about the product itself. Add usage numbers here only once they are real. */
 export function SocialProof() {
   const m = useMarket();
   const items = [
-    { value: "[battles played]", label: "Blind battles played", slot: true },
-    { value: "[campus teams]", label: "Campus teams in leagues", slot: true },
-    { value: "10 min", label: "One ranked blitz battle", slot: false },
-    { value: m.money(0), label: "Real money at risk, ever", slot: false },
+    { value: "10 min", label: "One ranked blitz battle" },
+    { value: m.money(m.startingCapital, { compact: true }), label: "Virtual capital per match" },
+    { value: "0–1000", label: "Composite score, re-run on the server" },
+    { value: m.money(0), label: "Real money at risk, ever" },
   ];
   return (
     <section aria-label="TrdX in numbers" className="mx-auto w-full max-w-7xl px-5 sm:px-8">
@@ -21,7 +17,7 @@ export function SocialProof() {
         {items.map((it) => (
           <div key={it.label} className="flex flex-col gap-2 pr-6">
             <dt className="order-2 text-sm text-lo">{it.label}</dt>
-            <dd className={cn("order-1 num text-[28px] leading-none font-medium", it.slot ? "text-faint" : "text-hi")}>{it.value}</dd>
+            <dd className="order-1 num text-[28px] leading-none font-medium text-hi">{it.value}</dd>
           </div>
         ))}
       </dl>

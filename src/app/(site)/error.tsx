@@ -10,7 +10,7 @@ export default function SiteError({ reset }: { error: Error & { digest?: string 
         <AlertTriangle className="size-5 text-gold" />
       </span>
       <h1 className="text-2xl font-medium tracking-tight">Something slipped.</h1>
-      <p className="max-w-sm text-sm text-mid">This page hit an unexpected error. Your rating and history are safe on this device.</p>
+      <p className="max-w-sm text-sm text-mid">This page hit an unexpected error. Your rating and history are saved to your account.</p>
       <div className="flex gap-2">
         <Button variant="secondary" onClick={reset}>
           <RotateCcw className="size-4" />

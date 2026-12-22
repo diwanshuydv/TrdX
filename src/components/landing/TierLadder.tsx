@@ -22,7 +22,7 @@ export function TierLadder() {
     <Section
       id="tiers"
       title="From Bronze to Grandmaster"
-      sub="Every ranked battle moves your Elo. Your tier sets your matchmaking band, your league eligibility and your access to partner pipelines."
+      sub="Every ranked battle moves your Elo. Your rating also sets how strong your next simulated rival is."
       className="py-16 lg:py-20"
     >
       <div className="relative pt-10">

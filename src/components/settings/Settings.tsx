@@ -39,8 +39,8 @@ const SECTIONS = [
 ] as const;
 
 const MARKET_POINTS: Record<MarketMode, string[]> = {
-  india: ["NSE fee model: brokerage, STT, GST, stamp duty", "Nifty, Bank Nifty and large-cap replays", "College leagues and prop-desk pipeline"],
-  global: ["Spread plus per-lot commission", "FX majors, gold and US100 replays", "Sponsored cash arenas, anti-hedging checks"],
+  india: ["NSE fee model: brokerage, STT, GST, stamp duty", "Nifty, Bank Nifty and large-cap replays", "College team standings"],
+  global: ["Spread plus per-lot commission", "FX majors, gold and US100 replays", "Up to 10x virtual leverage"],
 };
 
 /* ---------------- Shared pieces ---------------- */
@@ -596,12 +596,12 @@ function PlanSection({ account }: { account: Account }) {
           </span>
           <span className="text-[13px] text-lo">
             {account.isPro
-              ? "Unlimited ranked battles, full post-mortems and tournament entry."
-              : `${m.freeBattlesPerDay} ranked battles a day. Pro removes the limit.`}
+              ? "Unlimited ranked battles."
+              : `${m.freeBattlesPerDay} ranked battles a day. Friend duels are unlimited.`}
           </span>
         </div>
-        <ButtonLink href="/pricing" size="sm" variant={account.isPro ? "secondary" : "gold"}>
-          {account.isPro ? "Manage plan" : "Upgrade to Pro"}
+        <ButtonLink href="/pricing" size="sm" variant="secondary">
+          See plans
         </ButtonLink>
       </div>
     </Card>

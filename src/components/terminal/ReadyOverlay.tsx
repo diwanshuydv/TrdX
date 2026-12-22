@@ -134,14 +134,11 @@ export function ReadyOverlay() {
             <div className="flex flex-col items-start gap-3 rounded-xl border border-gold/25 bg-gold-soft p-4 sm:flex-row sm:items-center sm:justify-between">
               <span className="flex items-center gap-2 text-sm text-gold">
                 <Lock className="size-4" />
-                You&apos;ve used today&apos;s {m.freeBattlesPerDay} free ranked battles.
+                You&apos;ve used today&apos;s {m.freeBattlesPerDay} free ranked battles. They reset at midnight.
               </span>
               <div className="flex gap-2">
                 <ButtonLink href="/arena#duel" size="sm" variant="secondary">
                   Duel a friend (free)
-                </ButtonLink>
-                <ButtonLink href="/pricing" size="sm" variant="gold">
-                  Go Pro · {formatMoney(m.pro.monthly, m.currency)}/mo
                 </ButtonLink>
               </div>
             </div>

@@ -16,24 +16,15 @@ interface Feature {
   pro: boolean | string;
 }
 
-function features(mode: "india" | "global", freePerDay: number): Feature[] {
+function features(freePerDay: number): Feature[] {
   return [
-    { label: "Blitz blind battles", free: `${freePerDay} / day`, pro: "Unlimited" },
-    { label: "Ranked Elo & leaderboards", free: true, pro: true },
-    { label: "1v1 friend duels", free: true, pro: true },
-    { label: "AI post-mortem", free: "Summary", pro: "Deep mistake breakdown" },
-    {
-      label: mode === "india" ? "F&O option-chain scenarios" : "Macro-event & metals packs",
-      free: false,
-      pro: true,
-    },
-    { label: "Unlimited replays & scenario rewind", free: false, pro: true },
-    { label: "Verified skill scorecard link", free: false, pro: true },
-    {
-      label: mode === "india" ? "Prop-desk pipeline priority review" : "Priority prop-evaluation seeding",
-      free: false,
-      pro: true,
-    },
+    { label: "Ranked blind battles", free: `${freePerDay} / day`, pro: "Unlimited" },
+    { label: "Elo rating and leaderboard", free: true, pro: true },
+    { label: "Friend duels", free: true, pro: true },
+    { label: "Full post-match debrief", free: true, pro: true },
+    { label: "Public profile and scorecard image", free: true, pro: true },
+    { label: "Scenario rewind", free: false, pro: "Planned" },
+    { label: "Advanced scenario packs", free: false, pro: "Planned" },
   ];
 }
 
@@ -43,19 +34,19 @@ function Cell({ v }: { v: boolean | string }) {
   return <span className="text-xs text-mid">{v}</span>;
 }
 
-export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
+export function Pricing() {
   const m = useMarket();
   const billing = useAppStore((s) => s.billing);
   const setBilling = useAppStore((s) => s.setBilling);
   const price = m.proPrice(billing);
   const saving = Math.round((1 - m.pro.annualPerMonth / m.pro.monthly) * 100);
-  const list = features(m.mode, m.freeBattlesPerDay);
+  const list = features(m.freeBattlesPerDay);
 
   return (
     <Section
       id="pricing"
-      title="Free to compete, Pro to train harder"
-      sub={`Prices in ${m.currency}. No deposits, entry fees or wagering. Pro is a learning subscription.`}
+      title="Free while we build Pro"
+      sub={`Everything live today is free. Pro is not on sale yet; the price below is what we plan to charge, in ${m.currency}.`}
       className="py-16 lg:py-20"
     >
       <div className="mb-8 flex items-center gap-3">
@@ -78,7 +69,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_1fr_0.8fr]">
+      <div className="grid gap-5 lg:grid-cols-2">
         {/* Free */}
         <div className="glass card flex flex-col rounded-2xl p-6">
           <span className="text-sm font-medium text-mid">Free</span>
@@ -104,6 +95,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
         <div className="relative flex flex-col overflow-hidden glass rounded-2xl border border-line-strong p-6">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-hi">Pro</span>
+            <span className="text-xs text-lo">Coming later</span>
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -122,18 +114,12 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
           </div>
           <p className="mt-2 text-sm text-lo">
             {billing === "annual"
-              ? `Billed ${m.money(m.pro.annualPerMonth * 12)} yearly. Cancel anytime.`
-              : "Billed monthly. Cancel anytime."}
+              ? `Planned price, ${m.money(m.pro.annualPerMonth * 12)} billed yearly.`
+              : "Planned price, billed monthly."}
           </p>
-          {onUpgrade ? (
-            <Button className="mt-8" onClick={onUpgrade}>
-              Upgrade to Pro
-            </Button>
-          ) : (
-            <ButtonLink href="/pricing" className="mt-8">
-              Upgrade to Pro
-            </ButtonLink>
-          )}
+          <Button className="mt-8" variant="secondary" disabled>
+            Not on sale yet
+          </Button>
           <ul className="mt-6 flex flex-col">
             {list.map((f) => (
               <li key={f.label} className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-sm last:border-b-0">
@@ -142,23 +128,6 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* Sponsors */}
-        <div className="flex flex-col justify-between gap-6 p-6">
-          <div className="flex flex-col gap-3">
-            <span className="text-sm font-medium text-hi">
-              {m.mode === "india" ? "Campuses & league sponsors" : "Brokers & prop firms"}
-            </span>
-            <p className="text-sm leading-relaxed text-lo">
-              {m.mode === "india"
-                ? "Run branded inter-college leagues, scout verified talent and host hiring challenges for your desk."
-                : "Sponsor USD arenas, fund prize pools and run white-label prop-evaluation challenges with built-in integrity checks."}
-            </p>
-          </div>
-          <ButtonLink href="/tournaments" variant="ghost" className="self-start px-0 hover:bg-transparent hover:text-hi">
-            Partner with us →
-          </ButtonLink>
         </div>
       </div>
     </Section>

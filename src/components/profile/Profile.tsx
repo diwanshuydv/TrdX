@@ -21,7 +21,8 @@ import { FORMATS, type MatchFormatId } from "@/lib/engine/formats";
 import { getMarket } from "@/lib/market/config";
 import { formatMoney, formatPct, signClass } from "@/lib/market/format";
 import { canvasToBlob, downloadBlob, renderScorecard } from "@/lib/share/flexCard";
-import { PIPELINE_RULES } from "@/lib/tournaments/data";
+import { VERIFIED_RULES } from "@/lib/leaderboard/data";
+import { SITE_HOST } from "@/lib/brand";
 import type { MarketMode } from "@/lib/types/domain";
 
 type MarketFilter = "all" | MarketMode;
@@ -97,7 +98,7 @@ export function ProfileView({ player, history: all, isOwner, isPublic = true, in
   const bestScore = n ? history.reduce((b, h) => (h.score > b.score ? h : b)) : null;
   const bestReturn = n ? history.reduce((b, h) => (h.netReturnPct > b.netReturnPct ? h : b)) : null;
   const flagged = history.some((h) => h.integrity === "flagged");
-  const verified = player.gamesPlayed >= PIPELINE_RULES.minBattles && n > 0 && avgDD < PIPELINE_RULES.maxAvgDrawdown && !flagged;
+  const verified = player.gamesPlayed >= VERIFIED_RULES.minBattles && n > 0 && avgDD < VERIFIED_RULES.maxAvgDrawdown && !flagged;
 
   // Net P&L per market, since rupees and dollars don't add up.
   const pnlByMarket = (["india", "global"] as const)
@@ -148,7 +149,7 @@ export function ProfileView({ player, history: all, isOwner, isPublic = true, in
       behavior: avgBehavior,
       verified,
       market: market === "all" ? "All markets" : getMarket(market).label,
-      url: `trdx.app/u/${player.handle}`,
+      url: `${SITE_HOST}/u/${player.handle}`,
     });
     downloadBlob(await canvasToBlob(canvas), `trdx-${player.handle}-scorecard.png`);
   };
@@ -243,7 +244,7 @@ export function ProfileView({ player, history: all, isOwner, isPublic = true, in
           { k: "Win rate", v: n ? `${Math.round(winRate * 100)}%` : "—", sub: `${n} battles` },
           { k: "Avg composite", v: n ? String(avgScore) : "—", sub: "out of 1000" },
           { k: "Avg return", v: n ? formatPct(avgRet) : "—", sub: "per battle", tone: n ? avgRet : undefined },
-          { k: "Avg max drawdown", v: n ? `${avgDD.toFixed(2)}%` : "—", sub: n ? (avgDD < PIPELINE_RULES.maxAvgDrawdown ? "within prop limit" : "above prop limit") : "no data" },
+          { k: "Avg max drawdown", v: n ? `${avgDD.toFixed(2)}%` : "—", sub: n ? (avgDD < VERIFIED_RULES.maxAvgDrawdown ? "within verified limit" : "above verified limit") : "no data" },
         ].map((s, i) => (
           <motion.div
             key={s.k}
@@ -388,8 +389,8 @@ export function ProfileView({ player, history: all, isOwner, isPublic = true, in
               <ul className="flex flex-col gap-2 text-sm">
                 {(
                   [
-                    [`${PIPELINE_RULES.minBattles}+ ranked battles`, player.gamesPlayed >= PIPELINE_RULES.minBattles, `${player.gamesPlayed}`],
-                    [`Avg max drawdown < ${PIPELINE_RULES.maxAvgDrawdown}%`, avgDD < PIPELINE_RULES.maxAvgDrawdown, `${avgDD.toFixed(2)}%`],
+                    [`${VERIFIED_RULES.minBattles}+ ranked battles`, player.gamesPlayed >= VERIFIED_RULES.minBattles, `${player.gamesPlayed}`],
+                    [`Avg max drawdown < ${VERIFIED_RULES.maxAvgDrawdown}%`, avgDD < VERIFIED_RULES.maxAvgDrawdown, `${avgDD.toFixed(2)}%`],
                     ["Clean integrity record", !flagged, flagged ? "flagged" : "clean"],
                   ] as const
                 ).map(([label, ok, val]) => (

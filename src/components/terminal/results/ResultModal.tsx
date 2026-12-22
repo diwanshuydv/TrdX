@@ -27,6 +27,7 @@ import { cn } from "@/lib/cn";
 import { easeOut, fade, spring } from "@/lib/design/motion";
 import { tierFor } from "@/lib/engine/elo";
 import { encodeMatchId, randomRoom } from "@/lib/engine/formats";
+import { BRAND, SITE_HOST } from "@/lib/brand";
 import { getMarket } from "@/lib/market/config";
 import { formatMoney, formatPct, signClass } from "@/lib/market/format";
 import { canvasToBlob, downloadBlob, renderFlexCard, type FlexCardData } from "@/lib/share/flexCard";
@@ -38,7 +39,7 @@ type Step = "reveal" | "score" | "debrief" | "share";
 const STEPS: { id: Step; label: string }[] = [
   { id: "reveal", label: "Reveal" },
   { id: "score", label: "Scorecard" },
-  { id: "debrief", label: "AI post-mortem" },
+  { id: "debrief", label: "Debrief" },
   { id: "share", label: "Flex card" },
 ];
 
@@ -483,7 +484,7 @@ function ShareStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
       maxDrawdownPct: r.stats.maxDrawdownPct,
       opponent: r.opponent.name,
       equity: r.equityCurve.slice(39),
-      url: "trdx.app",
+      url: SITE_HOST,
     };
   }, [r, user.displayName, m.currency]);
 
@@ -507,7 +508,7 @@ function ShareStep({ r, market }: { r: ScoreResponse; market: "india" | "global"
 
   const verb = r.outcome === 1 ? "won" : r.outcome === 0 ? "lost" : "drew";
   const text = `I ${verb} a blind replay battle on TrdX: ${formatPct(r.stats.netReturnPct)} on "${r.reveal.title}", Arena Score ${r.score.total} (${r.score.grade}). Think you can read the tape blind?`;
-  const site = typeof window !== "undefined" ? window.location.origin : "https://trdx.app";
+  const site = typeof window !== "undefined" ? window.location.origin : BRAND.url;
   const shareUrl = `${site}/arena`;
   const file = blob ? new File([blob], "trdx-flex-card.png", { type: "image/png" }) : null;
   const canNativeShare = typeof navigator !== "undefined" && !!navigator.canShare && !!file && navigator.canShare({ files: [file] });

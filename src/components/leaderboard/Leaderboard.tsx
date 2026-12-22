@@ -2,70 +2,58 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowDown, BadgeCheck, Flame, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDown, BadgeCheck, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { Section, Tooltip } from "@/components/ui/misc";
+import { Section } from "@/components/ui/misc";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TierBadge, TierCrest } from "@/components/ui/TierBadge";
+import { api } from "@/lib/account/client";
 import { cn } from "@/lib/cn";
 import { easeOut } from "@/lib/design/motion";
 import { TIERS, tierFor } from "@/lib/engine/elo";
-import { COUNTRY_NAME, players, teams, type LeaderRow } from "@/lib/leaderboard/data";
-import type { TierId } from "@/lib/types/domain";
+import { collegeStandings, VERIFIED_RULES, type LeaderRow } from "@/lib/leaderboard/data";
+import type { MarketMode, TierId } from "@/lib/types/domain";
 import { useAppStore } from "@/store/useAppStore";
 
-type Scope = "global" | "india" | "college";
+type Scope = "all" | MarketMode | "college";
 type SortKey = "elo" | "composite" | "avgMaxDrawdown" | "winRate";
 
 const PAGE = 25;
+const winRate = (r: LeaderRow) => (r.battles ? r.wins / r.battles : 0);
+const sortValue = (r: LeaderRow, k: SortKey) => (k === "winRate" ? winRate(r) : r[k]);
 
 export function Leaderboard() {
-  const mode = useAppStore((s) => s.mode);
-  const user = useAppStore((s) => s.user);
-  const history = useAppStore((s) => s.history);
-  const account = useAppStore((s) => s.account);
-  // Default scope follows the market mode until the user picks one explicitly.
-  const [scopeSel, setScope] = useState<Scope | null>(null);
-  const scope: Scope = scopeSel ?? (mode === "india" ? "india" : "global");
+  const [data, setData] = useState<LeaderRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [scope, setScope] = useState<Scope>("all");
   const [tier, setTier] = useState<TierId | "all">("all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortKey>("elo");
   const [limit, setLimit] = useState(PAGE);
 
-  const me: LeaderRow | null = useMemo(() => {
-    if (!account || !account.settings.showOnLeaderboard) return null;
-    const avg = (f: (h: (typeof history)[number]) => number) => (history.length ? history.reduce((s, h) => s + f(h), 0) / history.length : 0);
-    return {
-      id: "you",
-      handle: `${user.displayName} (you)`,
-      profileHandle: account.handle,
-      country: mode === "india" ? "IN" : "AE",
-      college: user.college,
-      elo: user.elo,
-      tier: tierFor(user.elo).id,
-      composite: Math.round(avg((h) => h.score)) || 0,
-      avgMaxDrawdown: Number(avg((h) => h.maxDrawdownPct).toFixed(2)),
-      winRate: user.gamesPlayed ? user.wins / user.gamesPlayed : 0,
-      battles: user.gamesPlayed,
-      verified: user.gamesPlayed >= 30 && avg((h) => h.maxDrawdownPct) < 6,
-      streak: 0,
-      you: true,
+  useEffect(() => {
+    let live = true;
+    api<{ rows: LeaderRow[] }>("/api/leaderboard")
+      .then((d) => live && setData(d.rows))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
     };
-  }, [account, history, user, mode]);
+  }, []);
 
   const rows = useMemo(() => {
-    let list = players().slice();
-    if (me) list.push(me);
-    if (scope === "india") list = list.filter((r) => r.country === "IN");
-    if (tier !== "all") list = list.filter((r) => r.tier === tier);
-    if (q.trim()) list = list.filter((r) => r.handle.toLowerCase().includes(q.trim().toLowerCase()) || r.college?.toLowerCase().includes(q.trim().toLowerCase()));
+    const needle = q.trim().toLowerCase();
+    let list = (data ?? []).slice();
+    if (scope === "india" || scope === "global") list = list.filter((r) => r.market === scope);
+    if (tier !== "all") list = list.filter((r) => tierFor(r.elo).id === tier);
+    if (needle) list = list.filter((r) => r.name.toLowerCase().includes(needle) || r.college?.toLowerCase().includes(needle));
     const dir = sort === "avgMaxDrawdown" ? 1 : -1;
-    list.sort((a, b) => dir * (a[sort] - b[sort]));
-    return list;
-  }, [me, scope, tier, q, sort]);
+    return list.sort((a, b) => dir * (sortValue(a, sort) - sortValue(b, sort)));
+  }, [data, scope, tier, q, sort]);
 
-  const myRank = me ? rows.findIndex((r) => r.you) + 1 : 0;
+  const me = rows.find((r) => r.you) ?? null;
+  const myRank = me ? rows.indexOf(me) + 1 : 0;
 
   return (
     <Section
@@ -82,9 +70,10 @@ export function Leaderboard() {
             setLimit(PAGE);
           }}
           options={[
-            { value: "global", label: "Global" },
-            { value: "india", label: "India National" },
-            { value: "college", label: "Inter-College Leagues" },
+            { value: "all", label: "All traders" },
+            { value: "india", label: "India market" },
+            { value: "global", label: "Global market" },
+            { value: "college", label: "College teams" },
           ]}
         />
         {scope !== "college" && (
@@ -117,7 +106,7 @@ export function Leaderboard() {
       </div>
 
       {scope === "college" ? (
-        <CollegeTable />
+        <CollegeTable rows={data} failed={failed} />
       ) : (
         <>
           {me && myRank > 0 && (
@@ -145,7 +134,7 @@ export function Leaderboard() {
               <tbody>
                 {rows.slice(0, limit).map((r, i) => (
                   <motion.tr
-                    key={r.id}
+                    key={r.profileHandle ?? `${r.name}-${i}`}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.25, delay: Math.min(i, 20) * 0.015, ease: easeOut }}
@@ -156,25 +145,20 @@ export function Leaderboard() {
                     </td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2.5">
-                        <TierCrest tier={r.tier} size={22} />
+                        <TierCrest tier={tierFor(r.elo).id} size={22} />
                         <div className="flex min-w-0 flex-col">
                           <span className="flex items-center gap-1.5 truncate font-medium text-hi">
                             {r.profileHandle ? (
                               <Link href={`/u/${r.profileHandle}`} className="underline-offset-4 hover:underline">
-                                {r.handle}
+                                {r.name}
                               </Link>
                             ) : (
-                              r.handle
+                              r.name
                             )}
-                            {r.streak >= 4 && (
-                              <Tooltip content={`${r.streak}-battle win streak`}>
-                                <Flame className="size-3.5 text-gold" />
-                              </Tooltip>
-                            )}
+                            {r.you && <span className="text-xs font-normal text-lo">you</span>}
                           </span>
                           <span className="truncate text-xs text-lo">
-                            {COUNTRY_NAME[r.country] ?? r.country}
-                            {r.college ? ` · ${r.college}` : ""}
+                            {r.college ?? (r.market === "india" ? "India market" : "Global market")}
                           </span>
                         </div>
                       </div>
@@ -184,7 +168,7 @@ export function Leaderboard() {
                     <td className={cn("num px-4 py-2.5", r.avgMaxDrawdown < 3 ? "text-profit" : r.avgMaxDrawdown > 6 ? "text-loss" : "text-mid")}>
                       {r.avgMaxDrawdown.toFixed(2)}%
                     </td>
-                    <td className="num px-4 py-2.5 text-mid">{Math.round(r.winRate * 100)}%</td>
+                    <td className="num px-4 py-2.5 text-mid">{Math.round(winRate(r) * 100)}%</td>
                     <td className="px-4 py-2.5">
                       {r.verified ? (
                         <Badge tone="profit" className="h-5 px-2 text-[10px]">
@@ -192,7 +176,7 @@ export function Leaderboard() {
                           Verified
                         </Badge>
                       ) : (
-                        <span className="num text-xs text-faint">{r.battles < 30 ? `${r.battles}/30 battles` : "DD > 6%"}</span>
+                        <span className="num text-xs text-faint">{r.battles < VERIFIED_RULES.minBattles ? `${r.battles}/${VERIFIED_RULES.minBattles} battles` : "Not met"}</span>
                       )}
                     </td>
                   </motion.tr>
@@ -200,7 +184,7 @@ export function Leaderboard() {
                 {rows.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-4 py-10 text-center text-sm text-lo">
-                      No traders match these filters.
+                      {emptyText(data, failed, "No traders match these filters.")}
                     </td>
                   </tr>
                 )}
@@ -241,59 +225,56 @@ function SortTh({ label, k, sort, setSort }: { label: string; k: SortKey; sort: 
   );
 }
 
-function CollegeTable() {
-  const list = teams();
+function emptyText(data: LeaderRow[] | null, failed: boolean, filtered: string): string {
+  if (failed) return "Could not load the leaderboard. Refresh to try again.";
+  if (!data) return "Loading…";
+  return data.length ? filtered : "Nobody has finished a ranked battle yet. The first one takes the top spot.";
+}
+
+function CollegeTable({ rows, failed }: { rows: LeaderRow[] | null; failed: boolean }) {
+  const list = useMemo(() => collegeStandings(rows ?? []), [rows]);
   const college = useAppStore((s) => s.user.college);
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+    <>
       <div className="glass overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[620px] text-sm">
           <thead className="bg-white/[0.03]">
             <tr className="border-b border-line text-left text-[11px] text-lo">
-              <th className="px-4 py-3 font-medium">Rank</th>
-              <th className="px-4 py-3 font-medium">Team</th>
-              <th className="px-4 py-3 font-medium">Team Elo</th>
-              <th className="px-4 py-3 font-medium">Composite</th>
-              <th className="px-4 py-3 font-medium">W–L</th>
-              <th className="px-4 py-3 font-medium">Roster</th>
+              {["Rank", "Team", "Average Elo", "Composite", "Win rate", "Players"].map((h) => (
+                <th key={h} className="px-4 py-3 font-medium">
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {list.map((t, i) => (
-              <tr key={t.id} className={cn("border-b border-line last:border-b-0", t.name === college && "bg-profit-soft")}>
+              <tr key={t.name} className={cn("border-b border-line last:border-b-0", t.name === college && "bg-profit-soft")}>
                 <td className={cn("num px-4 py-3", i === 0 ? "text-gold" : "text-lo")}>#{i + 1}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col">
-                    <span className="font-medium text-hi">{t.name}</span>
-                    <span className="text-xs text-lo">{t.city}</span>
-                  </div>
-                </td>
-                <td className="num px-4 py-3 text-hi">{t.teamElo}</td>
+                <td className="px-4 py-3 font-medium text-hi">{t.name}</td>
+                <td className="num px-4 py-3 text-hi">{t.avgElo}</td>
                 <td className="num px-4 py-3 text-mid">{t.composite}</td>
-                <td className="num px-4 py-3 text-mid">
-                  {t.wins}–{t.losses}
-                </td>
+                <td className="num px-4 py-3 text-mid">{t.battles ? Math.round((t.wins / t.battles) * 100) : 0}%</td>
                 <td className="num px-4 py-3 text-lo">{t.members}</td>
               </tr>
             ))}
+            {list.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-lo">
+                  {emptyText(rows, failed, "No listed player has joined a college team yet.")}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
-      <div className="flex flex-col gap-4 glass rounded-2xl border border-line p-5">
-        <span className="text-[11px] font-medium text-lo">Season 3 · Inter-College League</span>
-        <h3 className="text-lg font-medium tracking-tight">How team Elo works</h3>
-        <ul className="flex flex-col gap-2.5 text-sm text-mid">
-          <li>Each fixture pairs five traders from two campuses on the same blind scenario.</li>
-          <li>Team result = sum of members&apos; Composite Arena Scores; the higher total wins the fixture.</li>
-          <li>Team Elo updates after each fixture; the top 8 qualify for the national final.</li>
-        </ul>
-        <div className="mt-auto flex items-center gap-2 rounded-xl border border-line bg-canvas/50 p-3">
-          {(["gold", "platinum", "diamond"] as TierId[]).map((t) => (
-            <TierCrest key={t} tier={t} size={22} />
-          ))}
-          <span className="text-xs text-lo">Gold tier and above can represent their campus.</span>
-        </div>
-      </div>
-    </div>
+      <p className="mt-4 text-xs text-faint">
+        A team&apos;s rating is the average Elo of its listed players. Pick your team in{" "}
+        <Link href="/settings#profile" className="text-lo underline-offset-4 hover:text-hi hover:underline">
+          Settings
+        </Link>
+        .
+      </p>
+    </>
   );
 }
