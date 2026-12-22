@@ -308,8 +308,8 @@ describe("matches, ghosts, tokens & post-mortem", () => {
   });
 
   it("signs and verifies match tokens", () => {
-    const t = issueMatchToken("sabc123def-b-room42", 1000);
-    expect(verifyMatchToken(t)).toEqual({ matchId: "sabc123def-b-room42", startedAt: 1000 });
+    const t = issueMatchToken("sabc123def-b-room42", "user-1", 1000);
+    expect(verifyMatchToken(t)).toEqual({ matchId: "sabc123def-b-room42", userId: "user-1", startedAt: 1000 });
     expect(verifyMatchToken(t.slice(0, -2) + "xx")).toBeNull();
   });
 

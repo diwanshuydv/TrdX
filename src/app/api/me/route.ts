@@ -7,12 +7,12 @@ import {
 } from "@/lib/account/types";
 import {
   clearSessionCookie,
+  confirmPassword,
   crossSiteBlocked,
   currentSession,
   endSession,
   jsonError,
   readJson,
-  verifyPassword,
 } from "@/lib/server/auth";
 import { COLLEGES } from "@/lib/leaderboard/data";
 import { cookies } from "next/headers";
@@ -22,7 +22,6 @@ import {
   emailTaken,
   handleTaken,
   listMatches,
-  passwordHashFor,
   updateUser,
   type ProfilePatch,
 } from "@/lib/server/users";
@@ -53,7 +52,8 @@ const optionalText = (v: unknown, max: number): string | null | undefined => {
 /**
  * PATCH /api/me
  * Body: any of { displayName, handle, college, country, bio, settings,
- * joinedTournaments, isPro, email + currentPassword }.
+ * joinedTournaments, email + currentPassword }. The plan is not editable here:
+ * only a verified payment may ever change it.
  * Returns the updated { account }.
  */
 export async function PATCH(request: Request) {
@@ -102,19 +102,14 @@ export async function PATCH(request: Request) {
     patch.joinedTournaments = [...new Set(list as string[])];
   }
 
-  // Demo checkout: there is no payment provider yet, so the plan is a flag.
-  if (typeof b.isPro === "boolean") patch.isPro = b.isPro;
-
   if (b.email !== undefined) {
     const email = normalizeEmail(typeof b.email === "string" ? b.email : "");
     const err = emailError(email);
     if (err) return jsonError(err, 400, "email");
     if (email !== me.email) {
       const pw = typeof b.currentPassword === "string" ? b.currentPassword : "";
-      const hash = passwordHashFor(me.id);
-      if (!pw || !hash || !(await verifyPassword(pw, hash))) {
-        return jsonError("Current password is incorrect.", 403, "currentPassword");
-      }
+      const denied = await confirmPassword(me.id, pw, "currentPassword");
+      if (denied) return denied;
       if (emailTaken(email, me.id)) return jsonError("Another account uses this email.", 409, "email");
       patch.email = email;
     }
@@ -135,10 +130,8 @@ export async function DELETE(request: Request) {
   if (!s) return jsonError("Not signed in", 401);
   const b = await readJson(request);
   const pw = typeof b?.password === "string" ? b.password : "";
-  const hash = passwordHashFor(s.account.id);
-  if (!pw || !hash || !(await verifyPassword(pw, hash))) {
-    return jsonError("Password is incorrect.", 403, "password");
-  }
+  const denied = await confirmPassword(s.account.id, pw, "password");
+  if (denied) return denied;
   deleteUser(s.account.id);
   await endSession();
   return Response.json({ ok: true });

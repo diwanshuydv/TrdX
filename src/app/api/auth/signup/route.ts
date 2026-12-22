@@ -6,14 +6,15 @@ import {
   slugifyHandle,
 } from "@/lib/account/types";
 import {
-  clearFailures,
   crossSiteBlocked,
   hashPassword,
+  ipKey,
   jsonError,
   readJson,
-  recordFailure,
+  recordAttempt,
   startSession,
   throttled,
+  tooMany,
 } from "@/lib/server/auth";
 import { createUser, emailTaken, uniqueHandle } from "@/lib/server/users";
 
@@ -25,8 +26,10 @@ import { createUser, emailTaken, uniqueHandle } from "@/lib/server/users";
 export async function POST(request: Request) {
   const blocked = crossSiteBlocked(request);
   if (blocked) return blocked;
-  const wait = throttled(request, "signup");
-  if (wait) return jsonError(`Too many attempts. Try again in ${Math.ceil(wait / 60)} min.`, 429);
+  // Counts successful signups too. Roomy, because a whole campus can share one address.
+  const key = ipKey(request, "signup");
+  const wait = throttled(key, 40);
+  if (wait) return tooMany(wait);
 
   const b = await readJson(request);
   if (!b) return jsonError("Body must be a JSON object", 400);
@@ -41,8 +44,8 @@ export async function POST(request: Request) {
     (passwordError(password) && { field: "password", msg: passwordError(password)! });
   if (fieldErr) return jsonError(fieldErr.msg, 400, fieldErr.field);
 
+  recordAttempt(key);
   if (emailTaken(email)) {
-    recordFailure(request, "signup");
     return jsonError("An account with this email already exists. Log in instead.", 409, "email");
   }
 
@@ -60,7 +63,6 @@ export async function POST(request: Request) {
     // Two signups for one email racing each other: the unique index wins.
     return jsonError("An account with this email already exists. Log in instead.", 409, "email");
   }
-  clearFailures(request, "signup");
   await startSession(account.id, request.headers.get("user-agent"));
   return Response.json({ account }, { status: 201 });
 }

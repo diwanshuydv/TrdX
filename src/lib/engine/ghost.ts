@@ -51,7 +51,7 @@ export function ghostProfile(seedKey: string, playerRating: number, duel = false
   const style = styles[Math.floor(rng() * styles.length)];
   const offset = Math.round((rng() - 0.45) * 160);
   return {
-    name: duel ? "Friend (ghost run)" : HANDLES[Math.floor(rng() * HANDLES.length)],
+    name: duel ? "Duel pacer" : HANDLES[Math.floor(rng() * HANDLES.length)],
     style,
     rating: Math.max(600, Math.round(playerRating + offset)),
     sizePct: 0.3 + rng() * 0.25,

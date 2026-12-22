@@ -213,7 +213,7 @@ export function analyzeMatch({ trades, actions, candles, stats, currency, tradin
       id: "tight-risk",
       severity: "good",
       title: "Tight drawdown control",
-      detail: `Max drawdown held to ${formatPct(stats.maxDrawdownPct, 2, false)}. That's prop-desk-grade risk control.`,
+      detail: `Max drawdown held to ${formatPct(stats.maxDrawdownPct, 2, false)}. That's tight risk control.`,
     });
   }
   if (perHundred <= 4 && stats.netPnl > 0) {

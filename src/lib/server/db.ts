@@ -46,6 +46,12 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS matches (
   user_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   match_id  TEXT NOT NULL,
@@ -58,7 +64,7 @@ CREATE INDEX IF NOT EXISTS matches_user_played ON matches(user_id, played_at DES
 `;
 
 function open(): DatabaseSync {
-  const file = process.env.TRDX_DB_PATH ?? path.join(process.cwd(), ".data", "trdx.db");
+  const file = process.env.TRDX_DB_PATH || path.join(process.cwd(), ".data", "trdx.db");
   if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");

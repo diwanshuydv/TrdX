@@ -154,6 +154,13 @@ export function AuthForm({ kind, next }: { kind: Kind; next: string | null }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               error={errors.password}
+              aside={
+                isSignup ? undefined : (
+                  <Link href="/forgot" className="text-xs text-lo underline-offset-4 hover:text-hi hover:underline">
+                    Forgot password?
+                  </Link>
+                )
+              }
               hint={isSignup ? "At least 8 characters, with a letter and a number." : undefined}
             />
             {isSignup && password && <StrengthMeter score={passwordStrength(password)} />}
@@ -195,7 +202,15 @@ export function AuthForm({ kind, next }: { kind: Kind; next: string | null }) {
       </p>
       {isSignup && (
         <p className="mt-3 text-center text-xs leading-relaxed text-faint">
-          Paper trading only. No deposits, no real-money play.
+          Paper trading only, for players aged 18 and over. By creating an account you agree to the{" "}
+          <Link href="/terms" className="text-lo underline-offset-4 hover:text-hi hover:underline">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="text-lo underline-offset-4 hover:text-hi hover:underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
       )}
     </motion.div>

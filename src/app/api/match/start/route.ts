@@ -13,7 +13,8 @@ import { crossSiteBlocked, currentSession, jsonError } from "@/lib/server/auth";
 export async function POST(request: Request) {
   const blocked = crossSiteBlocked(request);
   if (blocked) return blocked;
-  if (!(await currentSession())) return jsonError("Log in to play ranked battles.", 401);
+  const session = await currentSession();
+  if (!session) return jsonError("Log in to play ranked battles.", 401);
   let body: unknown;
   try {
     body = await request.json();
@@ -27,5 +28,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unknown match" }, { status: 404 });
   }
   const startedAt = Date.now();
-  return Response.json({ token: issueMatchToken(matchId, startedAt), startedAt });
+  return Response.json({ token: issueMatchToken(matchId, session.account.id, startedAt), startedAt });
 }

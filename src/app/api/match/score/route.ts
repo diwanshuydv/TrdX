@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "A match token is required" }, { status: 401 });
   }
   const token = verifyMatchToken(b.token);
-  if (!token || token.matchId !== b.matchId) {
+  if (!token || token.matchId !== b.matchId || token.userId !== session.account.id) {
     return Response.json({ error: "Invalid match token" }, { status: 401 });
   }
   if (typeof b.lastBar !== "number" || !Number.isFinite(b.lastBar)) {

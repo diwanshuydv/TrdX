@@ -1,7 +1,17 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual, type ScryptOptions } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Account } from "@/lib/account/types";
-import { deleteSession, findSession, findUserById, insertSession, purgeExpiredSessions, touchSession } from "./users";
+import {
+  deleteSession,
+  findSession,
+  findUserById,
+  insertPasswordReset,
+  insertSession,
+  passwordHashFor,
+  purgeExpired,
+  takePasswordReset,
+  touchSession,
+} from "./users";
 
 /**
  * Email and password authentication (server only).
@@ -70,7 +80,7 @@ export async function startSession(userId: string, userAgent: string | null): Pr
   const id = digest(token);
   insertSession({ id, userId, expiresAt: Date.now() + SESSION_MS, userAgent: userAgent?.slice(0, 300) ?? null });
   (await cookies()).set(SESSION_COOKIE, token, cookieOptions(SESSION_MS / 1000));
-  if (Math.random() < 0.05) purgeExpiredSessions();
+  if (Math.random() < 0.05) purgeExpired();
   return id;
 }
 
@@ -139,35 +149,86 @@ export async function readJson(request: Request): Promise<Record<string, unknown
   }
 }
 
-/* ---------------- Login throttling ---------------- */
+/* ---------------- Password reset ---------------- */
+
+export const RESET_MINUTES = 30;
+
+/** Create a one-time reset token. Like sessions, only its digest is stored. */
+export function createResetToken(userId: string): string {
+  const token = randomBytes(32).toString("base64url");
+  insertPasswordReset(digest(token), userId, Date.now() + RESET_MINUTES * 60_000);
+  return token;
+}
+
+/** Use up a reset token. Returns its owner, or null when it is unknown, used or expired. */
+export function consumeResetToken(token: string): string | null {
+  return token ? takePasswordReset(digest(token)) : null;
+}
+
+/* ---------------- Throttling ---------------- */
 
 const attempts = new Map<string, { count: number; resetAt: number }>();
-const MAX_ATTEMPTS = 8;
 const WINDOW_MS = 15 * 60 * 1000;
+const MAX_KEYS = 50_000;
 
+/**
+ * The caller's IP as reported by our own reverse proxy. Clients can put
+ * anything at the front of X-Forwarded-For, so count from the right:
+ * TRUSTED_PROXY_HOPS is how many proxies sit in front of the app.
+ */
 function clientIp(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
+  const chain = (request.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (!chain.length) return "local";
+  const hops = Math.max(1, Math.floor(Number(process.env.TRUSTED_PROXY_HOPS)) || 1);
+  return chain[Math.max(0, chain.length - hops)];
+}
+
+/** Throttle key for one action from one address. */
+export function ipKey(request: Request, scope: string): string {
+  return `${scope}|${clientIp(request)}`;
 }
 
 /** Seconds to wait before another attempt, or 0 when allowed. In-memory, per server instance. */
-export function throttled(request: Request, scope: string): number {
-  const key = `${scope}|${clientIp(request)}`;
+export function throttled(key: string, max: number): number {
   const now = Date.now();
   const a = attempts.get(key);
   if (!a || a.resetAt <= now) return 0;
-  return a.count >= MAX_ATTEMPTS ? Math.ceil((a.resetAt - now) / 1000) : 0;
+  return a.count >= max ? Math.ceil((a.resetAt - now) / 1000) : 0;
 }
 
-export function recordFailure(request: Request, scope: string): void {
-  const key = `${scope}|${clientIp(request)}`;
+export function recordAttempt(key: string): void {
   const now = Date.now();
   const a = attempts.get(key);
-  if (!a || a.resetAt <= now) attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
-  else a.count++;
+  if (a && a.resetAt > now) {
+    a.count++;
+    return;
+  }
+  if (attempts.size >= MAX_KEYS) {
+    for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
+  }
+  attempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
 }
 
-export function clearFailures(request: Request, scope: string): void {
-  attempts.delete(`${scope}|${clientIp(request)}`);
+export function clearAttempts(key: string): void {
+  attempts.delete(key);
+}
+
+export function tooMany(waitSec: number): Response {
+  return jsonError(`Too many attempts. Try again in ${Math.ceil(waitSec / 60)} min.`, 429);
+}
+
+/** Check a signed-in player's password, limiting guesses across every route that asks for it. */
+export async function confirmPassword(userId: string, password: string, field: string): Promise<Response | null> {
+  const key = `password:${userId}`;
+  const wait = throttled(key, 8);
+  if (wait) return tooMany(wait);
+  const hash = passwordHashFor(userId);
+  if (!password || !hash || !(await verifyPassword(password, hash))) {
+    recordAttempt(key);
+    return jsonError("Password is incorrect.", 403, field);
+  }
+  clearAttempts(key);
+  return null;
 }
 
 /** Short device label for the sessions list, from a user-agent string. */

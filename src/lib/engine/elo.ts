@@ -1,7 +1,7 @@
 import type { EloResult, EloStakes, Tier, TierId } from "@/lib/types/domain";
 
 /**
- * Elo rating for 1v1 battles (vs a live rival or a ghost replay).
+ * Elo rating for 1v1 battles against a simulated ghost.
  *
  *   E  = 1 / (1 + 10^((Rb − Ra) / 400))
  *   K  = 32 during placement (first 30 games), 24 below 2100, 16 above

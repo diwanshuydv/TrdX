@@ -1,13 +1,15 @@
 import { emailError, normalizeEmail } from "@/lib/account/types";
 import {
-  clearFailures,
+  clearAttempts,
   crossSiteBlocked,
   dummyPasswordHash,
+  ipKey,
   jsonError,
   readJson,
-  recordFailure,
+  recordAttempt,
   startSession,
   throttled,
+  tooMany,
   verifyPassword,
 } from "@/lib/server/auth";
 import { findCredentialsByEmail } from "@/lib/server/users";
@@ -31,18 +33,22 @@ export async function POST(request: Request) {
   if (emailError(email)) return jsonError(emailError(email)!, 400, "email");
   if (!password) return jsonError("Enter your password.", 400, "password");
 
-  const scope = `login:${email}`;
-  const wait = throttled(request, scope);
-  if (wait) return jsonError(`Too many attempts. Try again in ${Math.ceil(wait / 60)} min.`, 429);
+  // A tight limit per address, plus a wide one per account against guesses spread over many addresses.
+  const byIp = ipKey(request, `login:${email}`);
+  const byEmail = `login:${email}`;
+  const wait = throttled(byIp, 8) || throttled(byEmail, 60);
+  if (wait) return tooMany(wait);
 
   const creds = findCredentialsByEmail(email);
   // Hash even for unknown emails so response time does not reveal which exist.
   const ok = await verifyPassword(password, creds?.passwordHash ?? (await dummyPasswordHash()));
   if (!creds || !ok) {
-    recordFailure(request, scope);
+    recordAttempt(byIp);
+    recordAttempt(byEmail);
     return jsonError(BAD_LOGIN, 401);
   }
-  clearFailures(request, scope);
+  clearAttempts(byIp);
+  clearAttempts(byEmail);
   await startSession(creds.account.id, request.headers.get("user-agent"));
   return Response.json({ account: creds.account });
 }

@@ -8,6 +8,7 @@ import {
   type AccountSettings,
   type PublicPlayer,
 } from "@/lib/account/types";
+import { VERIFIED_RULES, type LeaderRow } from "@/lib/leaderboard/data";
 import { db, transaction } from "./db";
 
 /** Every account query lives here, so a move to a hosted database touches one file. */
@@ -172,7 +173,6 @@ export interface ProfilePatch {
   country?: string | null;
   bio?: string | null;
   email?: string;
-  isPro?: boolean;
   settings?: AccountSettings;
   joinedTournaments?: string[];
 }
@@ -184,7 +184,6 @@ const COLUMNS: Record<keyof ProfilePatch, string> = {
   country: "country",
   bio: "bio",
   email: "email",
-  isPro: "is_pro",
   settings: "settings",
   joinedTournaments: "joined_tournaments",
 };
@@ -197,7 +196,6 @@ export function updateUser(id: string, patch: ProfilePatch): Account {
     if (v === undefined) continue;
     sets.push(`${COLUMNS[key]} = ?`);
     if (key === "settings" || key === "joinedTournaments") values.push(JSON.stringify(v));
-    else if (key === "isPro") values.push(v ? 1 : 0);
     else values.push(v as string | null);
   }
   if (sets.length) db().prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).run(...values, id);
@@ -242,6 +240,61 @@ export function recordMatchResult(userId: string, rec: MatchRecord): boolean {
   });
 }
 
+/* ---------------- Leaderboard ---------------- */
+
+export type LeaderRecord = Omit<LeaderRow, "you"> & { userId: string };
+
+/** Listed players with at least one battle, highest rating first. */
+export function listLeaders(limit = 500): LeaderRecord[] {
+  const rows = db()
+    .prepare(
+      `SELECT u.id, u.handle, u.display_name, u.college, u.settings, u.elo, u.games_played, u.wins,
+              AVG(json_extract(m.record, '$.score')) AS score,
+              AVG(json_extract(m.record, '$.maxDrawdownPct')) AS drawdown,
+              SUM(json_extract(m.record, '$.integrity') = 'flagged') AS flags
+         FROM users u JOIN matches m ON m.user_id = u.id
+        WHERE COALESCE(json_extract(u.settings, '$.showOnLeaderboard'), 1) = 1
+        GROUP BY u.id
+        ORDER BY u.elo DESC, u.games_played DESC
+        LIMIT ?`,
+    )
+    .all(limit) as unknown as (UserRow & { score: number; drawdown: number; flags: number })[];
+  return rows.map((r) => {
+    const settings = cleanSettings(parseJson(r.settings, {}));
+    return {
+      userId: r.id,
+      name: r.display_name,
+      profileHandle: settings.publicProfile ? r.handle : null,
+      college: r.college,
+      market: settings.mode,
+      elo: r.elo,
+      composite: Math.round(r.score),
+      avgMaxDrawdown: Number(r.drawdown.toFixed(2)),
+      battles: r.games_played,
+      wins: r.wins,
+      verified: r.games_played >= VERIFIED_RULES.minBattles && r.drawdown < VERIFIED_RULES.maxAvgDrawdown && r.flags === 0,
+    };
+  });
+}
+
+/* ---------------- Password resets ---------------- */
+
+export function insertPasswordReset(id: string, userId: string, expiresAt: number): void {
+  db().prepare("INSERT INTO password_resets (id, user_id, expires_at) VALUES (?, ?, ?)").run(id, userId, expiresAt);
+}
+
+/** Look up a reset and delete every outstanding one for that player, so links work once. */
+export function takePasswordReset(id: string): string | null {
+  return transaction(() => {
+    const r = db().prepare("SELECT user_id, expires_at FROM password_resets WHERE id = ?").get(id) as
+      | { user_id: string; expires_at: number }
+      | undefined;
+    if (!r) return null;
+    db().prepare("DELETE FROM password_resets WHERE user_id = ?").run(r.user_id);
+    return r.expires_at > Date.now() ? r.user_id : null;
+  });
+}
+
 /* ---------------- Sessions ---------------- */
 
 interface SessionRow {
@@ -283,11 +336,17 @@ export function deleteOtherSessions(userId: string, keepId: string): number {
   return Number(res.changes);
 }
 
+export function deleteAllSessions(userId: string): void {
+  db().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
 export function deleteSessionForUser(userId: string, id: string): boolean {
   const res = db().prepare("DELETE FROM sessions WHERE user_id = ? AND id = ?").run(userId, id);
   return Number(res.changes) > 0;
 }
 
-export function purgeExpiredSessions(): void {
-  db().prepare("DELETE FROM sessions WHERE expires_at <= ?").run(Date.now());
+export function purgeExpired(): void {
+  const now = Date.now();
+  db().prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now);
+  db().prepare("DELETE FROM password_resets WHERE expires_at <= ?").run(now);
 }

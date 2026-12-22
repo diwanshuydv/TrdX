@@ -60,7 +60,6 @@ interface AppState {
   toggleMode: () => void;
   setBilling: (b: BillingPeriod) => void;
   setBlindMode: (v: boolean) => void;
-  setPro: (v: boolean) => void;
   recordBattle: (today: string) => void;
   recordMatch: (r: MatchRecord) => void;
   toggleTournament: (id: string) => void;
@@ -174,10 +173,6 @@ export const useAppStore = create<AppState>()(
       toggleMode: () => get().setMode(get().mode === "india" ? "global" : "india"),
       setBilling: (billing) => set({ billing }),
       setBlindMode: (blindMode) => void get().updateSettings({ blindMode }),
-      setPro: (isPro) => {
-        set((s) => ({ user: { ...s.user, isPro } }));
-        void pushAccount({ isPro });
-      },
 
       recordBattle: (today) =>
         set((s) => {
