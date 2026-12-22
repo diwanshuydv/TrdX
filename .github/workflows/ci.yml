@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t trdx --build-arg NEXT_PUBLIC_SITE_URL=http://localhost:3000 .
+      - name: Start the image and create an account
+        run: |
+          docker run -d --name trdx -p 3000:3000 -v trdx:/data -e MATCH_SECRET="$(openssl rand -base64 32)" trdx
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 http://localhost:3000/api/health
+          curl --fail --silent --show-error -o /dev/null http://localhost:3000/
+          curl --fail --silent --show-error -o /dev/null -H 'content-type: application/json' -H 'origin: http://localhost:3000' \
+            -d '{"email":"ci@example.com","password":"smoke test 1","displayName":"CI"}' http://localhost:3000/api/auth/signup
+      - if: failure()
+        run: docker logs trdx

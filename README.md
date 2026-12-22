@@ -1,64 +1,75 @@
-# TrdX: Competitive Trading Arena
+# TrdX
 
-Blind historical replay battles with live Elo, a fair-play Composite Arena Score and an algorithmic post-mortem. One engine, two markets:
+[![CI](https://github.com/diwanshuydv/TrdX/actions/workflows/ci.yml/badge.svg)](https://github.com/diwanshuydv/TrdX/actions/workflows/ci.yml)
 
-- **India mode:** ₹5,00,000 paper capital, NSE-style costs (brokerage, STT, exchange, SEBI, GST, stamp duty), inter-college leagues and the prop-desk talent pipeline. Non-RMG: no deposits, wagers or cash prizes.
-- **Global mode:** $100,000 virtual capital on FX, gold and index CFDs, broker-sponsored tournaments and prop-evaluation challenges with anti-hedging enforcement.
+A competitive trading arena on hidden market history. You get a reconstructed past session with the ticker and date masked, trade it against a simulated rival, then see what it was and what your fills say about you. Virtual capital only.
 
-## Run it
+- **Two markets.** India (₹5,00,000, NSE-style brokerage and taxes) and Global ($100,000, FX, gold and index with spread and commission).
+- **Server-side scoring.** The browser sends orders, and the server recomputes every fill, the score and the Elo change.
+- **Accounts.** Email and password login, public profiles, privacy settings, data export and account deletion.
+- **Leaderboard.** Real players and college teams, from stored battles.
+
+## Run it locally
+
+Needs Node 24 or newer. No database server or keys are needed in development.
 
 ```bash
 npm install
-cp .env.example .env.local   # set MATCH_SECRET
-npm run dev                  # http://localhost:3000
-npm test                     # engine unit tests (vitest)
-npm run build
+npm run dev        # http://localhost:3000
 ```
 
-## Architecture
+Password reset emails are printed to the terminal in development.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run lint` / `npm run typecheck` | Static checks |
+| `npm run build` | Production build |
+
+## Deploy
+
+The app stores accounts in a SQLite file, so it needs **one server with a persistent disk**. Serverless hosts such as Vercel lose that file; to use one, first port `src/lib/server/users.ts` and `db.ts` to a hosted database.
+
+On any Linux server with Docker, with your domain pointing at it:
+
+```bash
+git clone https://github.com/diwanshuydv/TrdX.git && cd TrdX
+cp .env.example .env     # set DOMAIN and MATCH_SECRET at least
+docker compose up -d --build
+```
+
+Caddy gets the HTTPS certificate. The `Dockerfile` also works on hosts that offer volumes (Railway, Fly.io, Render): mount one at `/data`, use `/api/health` as the health check, and set the variables from `.env.example`. The `NEXT_PUBLIC_` ones are build arguments. Run a single instance.
+
+If more than one proxy sits in front of the app, for example Cloudflare plus Caddy, set `TRUSTED_PROXY_HOPS` so login limits see the real address.
+
+### Back up the database
+
+```bash
+docker compose exec app node -e "new (require('node:sqlite').DatabaseSync)('/data/trdx.db').exec(\"VACUUM INTO '/data/backup.db'\")"
+docker compose cp app:/data/backup.db "./trdx-$(date +%F).db"
+docker compose exec app rm /data/backup.db
+```
+
+## How it fits together
 
 ```
 src/
-  app/
-    (site)/                 marketing + app pages with navbar/footer
-      page.tsx              landing
-      arena/                lobby, quick play, duel generator
-      leaderboard/          global / India / inter-college
-      tournaments/          leagues, pipeline, sponsored arenas, prop challenges
-      profile/              analytics, heatmap, skill scorecard
-      pricing/              plans, comparison, demo checkout
-    (terminal)/arena/play/[matchId]/   full-bleed blind replay terminal
-    api/
-      scenarios/            masked scenario list + blind candles
-      match/start           issues a signed match token
-      match/score           server-authoritative replay, scoring, reveal
-  lib/engine/               deterministic simulation core (shared client/server)
-    generator.ts            regime-script OHLCV synthesiser (GARCH vol, events)
-    scenarios/              scripts + blind masking (server only)
-    fees.ts                 India statutory costs, Global spread/commission, slippage
-    portfolio.ts            netting match engine: fills, brackets, trades, equity
-    scoring.ts              Composite Arena Score
-    integrity.ts            anti-hedging / correlated-trade / mirror-account checks
-    elo.ts                  ratings, K-factor, tiers
-    ghost.ts                deterministic opponent ghosts
-    postmortem.ts           behavioural debrief
-    service.ts              scoring service used by the API routes
-    token.ts                HMAC match tokens (server only)
-  store/                    Zustand: app prefs + history, live match state
-  components/               ui, shell, landing, terminal, arena, leaderboard, ...
+  app/(site)/        landing, arena lobby, leaderboard, profiles, settings, legal
+  app/(auth)/        login, signup, password reset
+  app/(terminal)/    the blind replay terminal
+  app/api/           auth, account, match, leaderboard and health routes
+  lib/engine/        deterministic simulation: candles, fills, fees, scoring, Elo, debrief
+  lib/server/        database, sessions, throttling, email (server only)
+  store/             Zustand state for the app and the live match
+  proxy.ts           sends signed-out visitors to /login
 ```
 
-### Blind-mode guarantees
+## Known limits
 
-- Clients never import `lib/engine/scenarios`; they receive masked candles (prices rebased to 1000, neutral time axis) and opaque scenario ids.
-- Global spreads are keyed by asset class, so the client computes exact costs without learning the instrument.
-- The reveal is only returned by `POST /api/match/score`, which requires a signed token and enough elapsed wall-clock time for the bars being scored.
-- Fills execute at the last fully printed close; bars print whole, so there is no hidden intra-bar information.
-
-### Production notes
-
-- Persist match tokens, actions and results in PostgreSQL to enforce one ranked play per scenario per user and to back real leaderboards (`lib/leaderboard/data.ts` is a deterministic stand-in with the same row shape).
-- Scenario candles are synthetic reconstructions modelled on documented sessions, not exchange tick data.
-- Sponsor names (Contoso, Fabrikam, Northwind) are placeholders. Checkout is a demo that never collects payment details; integrate a provider's hosted payment page.
+- **Scenarios.** There are eight, four per market, and they can be replayed. A returning player will recognise them, and a replay still moves Elo.
+- **Cheating.** The browser receives the whole masked session when a match opens, so a technical player can read ahead. Do not attach prizes to rankings until bars are streamed from the server.
+- **Daily limit.** The free battle count is kept in the browser, so it is a nudge and not enforced.
+- **Rivals.** Opponents are rule-based simulations. Friend duels share a scenario; they are not live head-to-head.
+- **Pro.** Not on sale. There is no payment integration.
 
 Charts by [TradingView Lightweight Charts™](https://www.tradingview.com/lightweight-charts/).
