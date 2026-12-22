@@ -1,18 +1,29 @@
+import { buildRecord } from "@/lib/account/record";
 import { parseMatchId } from "@/lib/engine/formats";
+import { getScenario } from "@/lib/engine/scenarios";
 import { sanitizeActions, scoreMatch, ScoreError } from "@/lib/engine/service";
 import { verifyMatchToken } from "@/lib/engine/token";
+import { crossSiteBlocked, currentSession, jsonError } from "@/lib/server/auth";
+import { recordMatchResult } from "@/lib/server/users";
 
 /**
  * POST /api/match/score
- * Body: { matchId, token, actions[], lastBar, rating?, gamesPlayed?, duel? }
+ * Body: { matchId, token, actions[], lastBar, duel? }
  *
  * Server-authoritative scoring. The client sends only its actions and the
  * signed match token. The server regenerates the scenario from its seed,
  * replays every fill with fees and slippage, re-simulates the ghost, runs
  * integrity checks and the behavioural post-mortem, then returns the score,
  * the Elo result and the scenario reveal.
+ *
+ * The player must be signed in. Their rating comes from the database, not
+ * the request, and the result is saved to their history in the same call.
  */
 export async function POST(request: Request) {
+  const blocked = crossSiteBlocked(request);
+  if (blocked) return blocked;
+  const session = await currentSession();
+  if (!session) return jsonError("Log in to play ranked battles.", 401);
   let body: unknown;
   try {
     body = await request.json();
@@ -36,8 +47,6 @@ export async function POST(request: Request) {
   if (typeof b.lastBar !== "number" || !Number.isFinite(b.lastBar)) {
     return Response.json({ error: "lastBar is required" }, { status: 400 });
   }
-  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
-
   try {
     const actions = sanitizeActions(b.actions ?? []);
     const result = scoreMatch(
@@ -45,12 +54,20 @@ export async function POST(request: Request) {
         matchId: b.matchId,
         actions,
         lastBar: b.lastBar,
-        rating: num(b.rating),
-        gamesPlayed: num(b.gamesPlayed),
+        rating: session.account.elo,
+        gamesPlayed: session.account.gamesPlayed,
         duel: b.duel === true,
       },
       Date.now() - token.startedAt,
     );
+    const parsed = parseMatchId(b.matchId)!;
+    const market = getScenario(parsed.publicId)?.market;
+    if (market) {
+      recordMatchResult(
+        session.account.id,
+        buildRecord(result, { market, formatId: parsed.format.id }, new Date().toISOString()),
+      );
+    }
     return Response.json(result);
   } catch (err) {
     if (err instanceof ScoreError) return Response.json({ error: err.message }, { status: err.status });

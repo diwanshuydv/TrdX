@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local account database
+/.data/
+
+# duplicate of .claude/skills for other agent tools
+/.agents/

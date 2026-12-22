@@ -19,7 +19,7 @@ export function MobileTradeBar() {
   const unreal = unrealizedPnl(me, mark);
   const currency = getMarket(setup.market).currency;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-line bg-surface/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 glass-strong border-t border-line p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
       <button
         type="button"
         onClick={() => market("buy")}

@@ -69,7 +69,7 @@ export function HowItWorks() {
                 onClick={() => setActive(s.id)}
                 className={cn(
                   "group relative flex gap-4 overflow-hidden rounded-xl border p-4 text-left transition-colors duration-200",
-                  on ? "border-line-strong bg-surface" : "border-transparent hover:bg-white/[0.02]",
+                  on ? "glass border-line-strong" : "border-transparent hover:bg-white/[0.02]",
                 )}
               >
                 <s.icon className={cn("mt-0.5 size-4 shrink-0 transition-colors", on ? "text-hi" : "text-lo")} />
@@ -98,7 +98,7 @@ export function HowItWorks() {
           })}
         </div>
 
-        <div className="relative min-h-[380px] overflow-hidden rounded-2xl border border-line bg-surface/60">
+        <div className="relative min-h-[380px] glass overflow-hidden rounded-2xl border border-line">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -127,7 +127,7 @@ export function HowItWorks() {
 
 function PanelFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("w-full max-w-md rounded-xl border border-line-strong bg-surface-2 shadow-pop", className)}>
+    <div className={cn("w-full max-w-md glass-strong rounded-xl border border-line-strong", className)}>
       {children}
     </div>
   );
@@ -140,7 +140,7 @@ function PlayPanel() {
     <PanelFrame>
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <span className="num text-xs text-mid">SCN-7F3A-K2</span>
-        <span className="num rounded border border-line bg-surface px-2 py-0.5 text-sm">09:42</span>
+        <span className="num rounded border border-line bg-white/[0.06] px-2 py-0.5 text-sm">09:42</span>
       </div>
       <div className="flex h-36 items-end gap-1.5 px-4 pt-4 pb-3">
         {bars.map((h, i) => {
@@ -225,7 +225,7 @@ function PostMortemPanel() {
   const example = m.mode === "india" ? "Demonetisation Open · 9 Nov 2016" : "SNB Franc Unpeg · 15 Jan 2015";
   return (
     <PanelFrame className="overflow-hidden">
-      <div className="border-b border-line bg-surface px-4 py-3">
+      <div className="border-b border-line bg-white/[0.03] px-4 py-3">
         <span className="text-[11px] font-medium text-lo">Scenario revealed</span>
         <p className="mt-1 text-sm font-medium text-hi">{example}</p>
       </div>

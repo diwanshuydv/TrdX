@@ -43,7 +43,7 @@ export function DualMarket() {
       sub="The same replay engine runs both arenas. Assets, currency, rules and rewards change with the market."
       className="py-16 lg:py-20"
     >
-      <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-2">
+      <div className="glass grid gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-2">
         <MarketColumn market="india" active={mode === "india"} onSelect={setMode}>
           <Block title={MARKETS.india.aspiration.title} body={MARKETS.india.aspiration.body}>
             <ul className="flex flex-col gap-3">
@@ -129,7 +129,7 @@ function MarketColumn({
 }) {
   const m = MARKETS[market];
   return (
-    <div className={cn("flex flex-col gap-10 bg-surface p-6 transition-colors duration-300 sm:p-8", !active && "bg-canvas")}>
+    <div className={cn("flex flex-col gap-10 bg-canvas/30 p-6 transition-colors duration-300 sm:p-8", !active && "bg-canvas/60")}>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-xl font-medium tracking-tight text-hi">{m.label}</h3>

@@ -8,7 +8,7 @@ export function FinalCTA() {
   const m = useMarket();
   return (
     <section className="mx-auto w-full max-w-7xl px-5 pt-8 pb-8 sm:px-8">
-      <div className="flex flex-col gap-8 border-t border-line pt-16 lg:flex-row lg:items-end lg:justify-between">
+      <div className="glass flex flex-col gap-8 rounded-3xl border border-line p-8 sm:p-12 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex max-w-2xl flex-col gap-4">
           <h2 className="text-balance text-3xl font-medium tracking-[-0.025em] sm:text-[40px] sm:leading-[1.1]">
             Your first blind battle takes ten minutes

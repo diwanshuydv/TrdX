@@ -8,8 +8,9 @@
 @theme {
   --color-canvas: #060918;
   --color-surface: #0c1122;
-  --color-surface-2: #111830;
-  --color-surface-3: #172036;
+  /* Inner fills sit on glass, so they are translucent tints rather than solid navy. */
+  --color-surface-2: rgba(255, 255, 255, 0.045);
+  --color-surface-3: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.07);
   --color-line-strong: rgba(255, 255, 255, 0.12);
 
@@ -45,8 +46,8 @@
   --radius-xl: 16px;
   --radius-2xl: 20px;
 
-  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-pop: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 12px 40px -12px rgba(0, 0, 0, 0.7);
+  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-pop: inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0 30px 60px -24px rgba(0, 0, 0, 0.75);
 
   --animate-flash-up: flash-up 0.4s ease-out;
   --animate-flash-down: flash-down 0.4s ease-out;
@@ -75,14 +76,15 @@
   body {
     /* Hidden tooltips and glows must never widen the page on small screens. */
     overflow-x: clip;
-    background-color: var(--color-canvas);
+    /* Transparent so the fixed .ambient field shows through every glass layer. */
+    background-color: transparent;
     color: var(--color-hi);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01", "ss03";
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: rgba(46, 189, 89, 0.28);
+    background: rgba(46, 189, 89, 0.3);
     color: #fff;
   }
   :focus-visible {
@@ -108,12 +110,126 @@
     border: 1px solid var(--color-line);
   }
   .card {
-    background-color: var(--color-surface);
     border: 1px solid var(--color-line);
-    box-shadow: var(--shadow-card);
   }
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Liquid glass
+   .ambient   fixed backdrop: the navy-to-teal field of the TrdX artwork.
+              Glass needs colour behind it to refract; this is that colour.
+   .glass     the standard material for panels, cards and controls:
+              tinted translucent fill, backdrop blur + saturation, a
+              specular top edge and a light-catching rim (::before).
+   .glass-strong  denser variant for navigation, menus and modals,
+              where legibility over busy content matters most.
+   .well      a recessed inset inside glass (stats, code, read-outs).
+------------------------------------------------------------------- */
+@layer components {
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(1200px 760px at 50% 122%, rgba(0, 104, 96, 0.5), transparent 70%),
+      radial-gradient(820px 600px at 92% -10%, rgba(3, 200, 121, 0.14), transparent 70%),
+      radial-gradient(760px 640px at -8% 30%, rgba(44, 82, 196, 0.2), transparent 70%),
+      radial-gradient(520px 420px at 70% 55%, rgba(46, 189, 89, 0.05), transparent 70%),
+      linear-gradient(180deg, #060918 0%, #050b1c 55%, #03131c 100%);
+  }
+
+  .glass,
+  .glass-strong {
+    isolation: isolate;
+    border-color: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.13),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+      0 1px 1px 0 rgba(0, 0, 0, 0.2),
+      0 24px 48px -28px rgba(0, 0, 0, 0.65);
+  }
+  .glass {
+    background-color: rgba(17, 25, 52, 0.34);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0) 100%);
+  }
+  .glass-strong {
+    background-color: rgba(9, 14, 32, 0.74);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.01) 40%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+      0 40px 80px -32px rgba(0, 0, 0, 0.8);
+  }
+  .glass:not(.absolute):not(.fixed):not(.sticky),
+  .glass-strong:not(.absolute):not(.fixed):not(.sticky) {
+    position: relative;
+  }
+  /* Rim light: brightest at the top-left edge, fading round the sides,
+     catching again at the bottom-right, like light through a lens edge. */
+  .glass::before,
+  .glass-strong::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.07) 24%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(255, 255, 255, 0.04) 76%,
+      rgba(255, 255, 255, 0.14) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .glass-hover {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .glass-hover:hover {
+    background-color: rgba(26, 37, 74, 0.42);
+  }
+  .well {
+    background-color: rgba(3, 6, 18, 0.38);
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* Without backdrop-filter the glass would read as see-through mud: fall back to solid navy. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: #0c1122;
+    }
+    .glass-strong {
+      background-color: #0a0f22;
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #0c1122;
   }
 }
 

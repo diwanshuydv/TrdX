@@ -170,7 +170,7 @@ function LeagueCard({ l, i, now, mountedAt, onPlay }: { l: League; i: number; no
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: i * 0.06, ease: easeOut }}
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-col gap-4 glass rounded-2xl border border-line p-5"
     >
       <div className="flex items-center justify-between">
         <Badge tone="info" className="h-5 px-2 text-[10px]">
@@ -232,7 +232,7 @@ function CashCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: i * 0.06, ease: easeOut }}
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5"
+      className="flex flex-col gap-4 glass rounded-2xl border border-line p-5"
     >
       <div className="flex items-center justify-between">
         <Badge tone="neutral" className="h-5 px-2 text-[10px]">
@@ -284,7 +284,7 @@ function FairPlayRules() {
     ["Minimum activity", "At least 10 trades are needed for full activity credit. Sitting out can't protect a lead."],
   ];
   return (
-    <div className="rounded-2xl border border-line">
+    <div className="glass rounded-2xl border border-line">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -317,7 +317,7 @@ function FairPlayRules() {
 
 function Criterion({ label, value, target, pct, done }: { label: string; value: string; target: string; pct: number; done: boolean }) {
   return (
-    <div className="flex flex-col gap-2 bg-surface p-6">
+    <div className="flex flex-col gap-2 bg-canvas/40 p-6">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-sm text-hi">
           {done ? <BadgeCheck className="size-4 text-profit" /> : <Target className="size-4 text-lo" />}
@@ -353,7 +353,7 @@ function Pipeline() {
   const met = [eloOk, battlesOk, ddOk, !flagged].filter(Boolean).length;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="pipeline">
+    <section className="glass overflow-hidden rounded-2xl border border-line" aria-labelledby="pipeline">
       <div className="flex flex-col gap-4 border-b border-line p-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-1.5">
           <h2 id="pipeline" className="text-2xl font-medium tracking-tight">
@@ -422,7 +422,7 @@ function PropCard({ p, onPlay }: { p: PropChallenge; onPlay: () => void }) {
   ];
   const passed = rows.every((r) => r.ok);
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+    <div className="flex flex-col gap-4 glass rounded-2xl border border-line p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] text-lo">{p.sponsor}</span>

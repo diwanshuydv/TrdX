@@ -66,12 +66,12 @@ export function ReadyOverlay() {
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-canvas/75 p-4 backdrop-blur-md">
+    <div className="absolute inset-0 z-30 flex items-center justify-center overflow-y-auto bg-canvas/45 p-4 backdrop-blur-sm">
       <motion.div
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={spring}
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop"
+        className="w-full max-w-2xl overflow-hidden glass-strong rounded-2xl border border-line-strong"
         role="dialog"
         aria-labelledby="ready-title"
       >
@@ -89,7 +89,7 @@ export function ReadyOverlay() {
         </div>
 
         <div className="grid gap-px bg-line sm:grid-cols-2">
-          <div className="flex flex-col gap-3 bg-surface p-6">
+          <div className="flex flex-col gap-3 bg-canvas/40 p-6">
             <span className="text-[11px] font-medium text-lo">Your opponent</span>
             <div className="flex items-center justify-between">
               <span className="text-[15px] font-medium text-hi">{gp.name}</span>
@@ -102,7 +102,7 @@ export function ReadyOverlay() {
               <span className="num text-loss">{stakes.loss}</span>
             </div>
           </div>
-          <div className="flex flex-col gap-2.5 bg-surface p-6 text-xs text-mid">
+          <div className="flex flex-col gap-2.5 bg-canvas/40 p-6 text-xs text-mid">
             <span className="text-[11px] font-medium text-lo">Rules</span>
             <p className="flex gap-2">
               <Timer className="mt-0.5 size-3.5 shrink-0 text-lo" />

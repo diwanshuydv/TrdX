@@ -16,7 +16,7 @@ export function Hero({ previews }: { previews: Record<MarketMode, PreviewData> }
   const hydrated = useAppStore((s) => s.hydrated);
 
   return (
-    <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-24 sm:px-8 lg:min-h-[calc(100dvh-3.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pt-8 lg:pb-16">
+    <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-24 sm:px-8 lg:min-h-[calc(100dvh-4.25rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pt-8 lg:pb-16">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}

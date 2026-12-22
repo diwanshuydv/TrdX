@@ -1,15 +1,19 @@
 import { parseMatchId } from "@/lib/engine/formats";
 import { hasScenario } from "@/lib/engine/scenarios";
 import { issueMatchToken } from "@/lib/engine/token";
+import { crossSiteBlocked, currentSession, jsonError } from "@/lib/server/auth";
 
 /**
  * POST /api/match/start
  * Body: { matchId }
  * Issues a signed token stamped with the server start time. Scoring
  * requires it, which stops clients from requesting a reveal before the
- * replay could have finished.
+ * replay could have finished. Requires a signed-in player.
  */
 export async function POST(request: Request) {
+  const blocked = crossSiteBlocked(request);
+  if (blocked) return blocked;
+  if (!(await currentSession())) return jsonError("Log in to play ranked battles.", 401);
   let body: unknown;
   try {
     body = await request.json();

@@ -41,10 +41,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-mode="india" className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <div aria-hidden className="ambient" />
         <StoreHydrator />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface-3 focus:px-3 focus:py-2 focus:text-sm"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-canvas focus:px-3 focus:py-2 focus:text-sm"
         >
           Skip to content
         </a>

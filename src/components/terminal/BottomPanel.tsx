@@ -155,7 +155,7 @@ export function BottomPanel() {
 
 function Head({ cols }: { cols: string[] }) {
   return (
-    <thead className="sticky top-0 bg-canvas">
+    <thead className="sticky top-0 bg-canvas/70 backdrop-blur-md">
       <tr className="border-b border-line">
         {cols.map((c, i) => (
           <th key={`${c}-${i}`} className="px-3 py-1.5 text-left text-[10px] font-medium text-lo">

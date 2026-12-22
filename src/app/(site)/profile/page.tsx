@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Profile } from "@/components/profile/Profile";
+import { OwnProfile } from "@/components/profile/OwnProfile";
 
 export const metadata: Metadata = {
-  title: "Trader Profile",
-  description: "Elo history, equity curve, behavioural heatmap and your verified skill scorecard.",
+  title: "Your profile",
+  description: "Your rating, full battle records, equity curve, behavioural heatmap and verified skill scorecard.",
 };
 
 export default function ProfilePage() {
-  return <Profile />;
+  return <OwnProfile />;
 }

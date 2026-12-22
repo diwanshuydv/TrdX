@@ -6,7 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 export default function SiteError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 text-center">
-      <span className="flex size-11 items-center justify-center rounded-xl border border-line bg-surface">
+      <span className="flex size-11 items-center justify-center glass rounded-xl border border-line">
         <AlertTriangle className="size-5 text-gold" />
       </span>
       <h1 className="text-2xl font-medium tracking-tight">Something slipped.</h1>

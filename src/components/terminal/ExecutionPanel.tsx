@@ -47,7 +47,7 @@ export function ExecutionPanel() {
   const pos = me.position;
 
   return (
-    <aside className="flex min-h-0 flex-col overflow-y-auto border-line lg:border-l" aria-label="Order entry and risk">
+    <aside className="glass flex min-h-0 flex-col overflow-y-auto rounded-xl border border-line" aria-label="Order entry and risk">
       {/* Account */}
       <section className="grid grid-cols-2 gap-x-4 gap-y-3 border-b border-line p-4">
         <div className="col-span-2 flex items-end justify-between">

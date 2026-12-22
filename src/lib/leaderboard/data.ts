@@ -21,6 +21,8 @@ export interface LeaderRow {
   verified: boolean;
   streak: number;
   you?: boolean;
+  /** Public profile handle, for rows that belong to a real account. */
+  profileHandle?: string;
 }
 
 export interface TeamRow {

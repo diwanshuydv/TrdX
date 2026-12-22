@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowDown, BadgeCheck, Flame, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -23,7 +24,7 @@ export function Leaderboard() {
   const mode = useAppStore((s) => s.mode);
   const user = useAppStore((s) => s.user);
   const history = useAppStore((s) => s.history);
-  const hydrated = useAppStore((s) => s.hydrated);
+  const account = useAppStore((s) => s.account);
   // Default scope follows the market mode until the user picks one explicitly.
   const [scopeSel, setScope] = useState<Scope | null>(null);
   const scope: Scope = scopeSel ?? (mode === "india" ? "india" : "global");
@@ -33,11 +34,12 @@ export function Leaderboard() {
   const [limit, setLimit] = useState(PAGE);
 
   const me: LeaderRow | null = useMemo(() => {
-    if (!hydrated) return null;
+    if (!account || !account.settings.showOnLeaderboard) return null;
     const avg = (f: (h: (typeof history)[number]) => number) => (history.length ? history.reduce((s, h) => s + f(h), 0) / history.length : 0);
     return {
       id: "you",
       handle: `${user.displayName} (you)`,
+      profileHandle: account.handle,
       country: mode === "india" ? "IN" : "AE",
       college: user.college,
       elo: user.elo,
@@ -50,7 +52,7 @@ export function Leaderboard() {
       streak: 0,
       you: true,
     };
-  }, [hydrated, history, user, mode]);
+  }, [account, history, user, mode]);
 
   const rows = useMemo(() => {
     let list = players().slice();
@@ -94,14 +96,14 @@ export function Leaderboard() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search trader or college"
                 aria-label="Search leaderboard"
-                className="h-9 w-56 rounded-lg border border-line bg-surface pr-3 pl-8 text-sm text-hi outline-none placeholder:text-faint focus:border-line-strong"
+                className="h-9 w-56 rounded-lg border border-line bg-white/[0.04] pr-3 pl-8 text-sm text-hi outline-none placeholder:text-faint focus:border-line-strong"
               />
             </div>
             <select
               value={tier}
               onChange={(e) => setTier(e.target.value as TierId | "all")}
               aria-label="Filter by tier"
-              className="h-9 rounded-lg border border-line bg-surface px-3 text-sm text-hi outline-none focus:border-line-strong"
+              className="h-9 rounded-lg border border-line bg-white/[0.04] px-3 text-sm text-hi outline-none focus:border-line-strong"
             >
               <option value="all">All tiers</option>
               {TIERS.map((t) => (
@@ -119,7 +121,7 @@ export function Leaderboard() {
       ) : (
         <>
           {me && myRank > 0 && (
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+            <div className="mb-3 flex items-center justify-between glass rounded-xl border border-line px-4 py-3 text-sm">
               <span className="text-mid">
                 Your rank in this view: <span className="num font-medium text-hi">#{myRank}</span> of{" "}
                 <span className="num">{rows.length}</span>
@@ -127,9 +129,9 @@ export function Leaderboard() {
               <TierBadge rating={me.elo} />
             </div>
           )}
-          <div className="overflow-x-auto rounded-2xl border border-line">
+          <div className="glass overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[820px] text-sm">
-              <thead className="bg-surface">
+              <thead className="bg-white/[0.03]">
                 <tr className="border-b border-line text-left text-[11px] text-lo">
                   <th className="px-4 py-3 font-medium">Rank</th>
                   <th className="px-4 py-3 font-medium">Trader</th>
@@ -147,7 +149,7 @@ export function Leaderboard() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.25, delay: Math.min(i, 20) * 0.015, ease: easeOut }}
-                    className={cn("border-b border-line last:border-b-0", r.you ? "bg-profit-soft" : i % 2 ? "bg-surface/30" : "")}
+                    className={cn("border-b border-line last:border-b-0", r.you ? "bg-profit-soft" : i % 2 ? "bg-white/[0.015]" : "")}
                   >
                     <td className="px-4 py-2.5">
                       <span className={cn("num text-sm", i === 0 ? "text-gold" : i < 3 ? "text-hi" : "text-lo")}>#{i + 1}</span>
@@ -157,7 +159,13 @@ export function Leaderboard() {
                         <TierCrest tier={r.tier} size={22} />
                         <div className="flex min-w-0 flex-col">
                           <span className="flex items-center gap-1.5 truncate font-medium text-hi">
-                            {r.handle}
+                            {r.profileHandle ? (
+                              <Link href={`/u/${r.profileHandle}`} className="underline-offset-4 hover:underline">
+                                {r.handle}
+                              </Link>
+                            ) : (
+                              r.handle
+                            )}
                             {r.streak >= 4 && (
                               <Tooltip content={`${r.streak}-battle win streak`}>
                                 <Flame className="size-3.5 text-gold" />
@@ -238,9 +246,9 @@ function CollegeTable() {
   const college = useAppStore((s) => s.user.college);
   return (
     <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <div className="glass overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[620px] text-sm">
-          <thead className="bg-surface">
+          <thead className="bg-white/[0.03]">
             <tr className="border-b border-line text-left text-[11px] text-lo">
               <th className="px-4 py-3 font-medium">Rank</th>
               <th className="px-4 py-3 font-medium">Team</th>
@@ -271,7 +279,7 @@ function CollegeTable() {
           </tbody>
         </table>
       </div>
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
+      <div className="flex flex-col gap-4 glass rounded-2xl border border-line p-5">
         <span className="text-[11px] font-medium text-lo">Season 3 · Inter-College League</span>
         <h3 className="text-lg font-medium tracking-tight">How team Elo works</h3>
         <ul className="flex flex-col gap-2.5 text-sm text-mid">

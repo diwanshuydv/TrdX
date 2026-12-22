@@ -66,7 +66,7 @@ export function ResultModal() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface-2 px-4 py-2 text-sm font-medium shadow-pop hover:bg-surface-3"
+        className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 glass-strong rounded-full border border-line-strong px-4 py-2 text-sm font-medium shadow-pop hover:bg-surface-3"
       >
         <Sparkles className="size-4 text-gold" />
         Open results
@@ -79,7 +79,7 @@ export function ResultModal() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={fade}
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-canvas/80 backdrop-blur-md sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-canvas/50 backdrop-blur-sm sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Match results"
@@ -88,7 +88,7 @@ export function ResultModal() {
         initial={{ y: 32, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={spring}
-        className="flex max-h-[100dvh] w-full max-w-3xl flex-col overflow-hidden border border-line-strong bg-surface shadow-pop sm:max-h-[92dvh] sm:rounded-2xl"
+        className="flex max-h-[100dvh] w-full max-w-3xl flex-col glass-strong overflow-hidden border border-line-strong sm:max-h-[92dvh] sm:rounded-2xl"
       >
         <nav className="flex items-center gap-1 overflow-x-auto border-b border-line px-3 py-2" aria-label="Result steps">
           {STEPS.map((s, i) => (

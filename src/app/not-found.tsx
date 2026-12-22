@@ -10,7 +10,7 @@ export default function NotFound() {
       <main id="main" className="flex-1">
         <div className="relative isolate flex min-h-[70vh] items-center justify-center overflow-hidden px-5">
               <div className="flex max-w-md flex-col items-center gap-5 text-center">
-            <span className="inline-flex size-11 items-center justify-center rounded-xl border border-line bg-surface shadow-card">
+            <span className="inline-flex size-11 items-center justify-center glass rounded-xl border border-line">
               <EyeOff className="size-5 text-mid" />
             </span>
             <p className="num text-xs tracking-[0.2em] text-lo">ERR 404 · SCENARIO MASKED</p>

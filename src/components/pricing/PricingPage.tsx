@@ -78,9 +78,9 @@ export function PricingPage() {
       </div>
 
       <Section title="Compare plans" className="pb-16">
-        <div className="overflow-x-auto rounded-2xl border border-line">
+        <div className="glass overflow-x-auto rounded-2xl border border-line">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-surface">
+            <thead className="bg-white/[0.03]">
               <tr className="border-b border-line text-left">
                 <th className="px-5 py-3 text-[11px] font-medium text-lo">Feature</th>
                 <th className="px-5 py-3 text-[11px] font-medium text-lo">Free</th>
@@ -112,7 +112,7 @@ export function PricingPage() {
       </Section>
 
       <Section title="Questions" className="pb-8">
-        <div className="flex max-w-3xl flex-col divide-y divide-line rounded-2xl border border-line">
+        <div className="glass flex max-w-3xl flex-col divide-y divide-line rounded-2xl border border-line">
           {FAQ.map(([q, a]) => (
             <FaqItem key={q} q={q} a={a} />
           ))}
@@ -195,7 +195,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={fade}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/80 backdrop-blur-md sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-canvas/50 backdrop-blur-sm sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-title"
@@ -206,7 +206,7 @@ function Checkout({ onClose }: { onClose: () => void }) {
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 16, opacity: 0 }}
         transition={spring}
-        className="w-full max-w-md overflow-hidden border border-line-strong bg-surface shadow-pop sm:rounded-2xl"
+        className="w-full max-w-md glass-strong overflow-hidden border border-line-strong sm:rounded-2xl"
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 id="checkout-title" className="flex items-center gap-2 text-[15px] font-medium">

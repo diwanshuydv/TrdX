@@ -80,7 +80,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr_0.8fr]">
         {/* Free */}
-        <div className="card flex flex-col rounded-2xl p-6">
+        <div className="glass card flex flex-col rounded-2xl p-6">
           <span className="text-sm font-medium text-mid">Free</span>
           <div className="mt-3 flex items-baseline gap-1.5">
             <span className="num text-4xl font-medium tracking-tight">{m.money(0)}</span>
@@ -101,7 +101,7 @@ export function Pricing({ onUpgrade }: { onUpgrade?: () => void } = {}) {
         </div>
 
         {/* Pro */}
-        <div className="relative flex flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface p-6 shadow-pop">
+        <div className="relative flex flex-col overflow-hidden glass rounded-2xl border border-line-strong p-6">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-hi">Pro</span>
           </div>

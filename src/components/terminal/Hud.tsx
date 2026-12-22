@@ -35,7 +35,7 @@ export function Hud({ onExit }: { onExit: () => void }) {
   const low = live && remaining <= 60;
 
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface/60 px-3 py-2 backdrop-blur sm:px-4">
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 glass rounded-xl border border-line px-3 py-2 sm:px-4">
       <div className="flex items-center gap-2.5">
         <button
           type="button"

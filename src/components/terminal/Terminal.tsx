@@ -18,7 +18,7 @@ import { ReadyOverlay } from "./ReadyOverlay";
 import { Toasts } from "./Toasts";
 import { MobileTradeBar } from "./MobileTradeBar";
 import { ResultModal } from "./results/ResultModal";
-import { buildRecord } from "./results/record";
+import { buildRecord } from "@/lib/account/record";
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -110,14 +110,13 @@ export function Terminal({ setup, duel }: { setup: MatchSetupPayload; duel: bool
           token: s.token,
           actions: s.actions,
           lastBar: s.cursor,
-          rating: app.user.elo,
-          gamesPlayed: app.user.gamesPlayed,
           duel: s.setup.duel,
         }),
       });
       const data = (await res.json()) as ScoreResponse | { error: string };
       if (!res.ok || "error" in data) throw new Error("error" in data ? data.error : "Scoring failed");
       s.setResult(data);
+      // Already saved on the server; mirror it so profile and lobby update without a refetch.
       app.recordMatch(buildRecord(data, s.setup, new Date().toISOString()));
     } catch (e) {
       s.setError(e instanceof Error ? e.message : "Scoring failed");
@@ -134,17 +133,17 @@ export function Terminal({ setup, duel }: { setup: MatchSetupPayload; duel: bool
   };
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-canvas max-lg:h-auto max-lg:min-h-dvh max-lg:overflow-visible max-lg:pb-20">
+    <div className="relative flex h-dvh flex-col gap-2 overflow-hidden p-2 max-lg:h-auto max-lg:min-h-dvh max-lg:overflow-visible max-lg:pb-20">
       <Hud onExit={exit} />
-      <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-h-0 flex-col max-lg:h-[70dvh]">
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="glass flex min-h-0 flex-col overflow-hidden rounded-xl border border-line max-lg:h-[70dvh]">
           <ChartPanel />
           <BottomPanel />
         </div>
         <ExecutionPanel />
 
         {!hydrated && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-canvas">
+          <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-canvas">
             <Loader2 className="size-5 animate-spin text-lo" />
           </div>
         )}
@@ -156,7 +155,7 @@ export function Terminal({ setup, duel }: { setup: MatchSetupPayload; duel: bool
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={fade}
-              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-canvas/80 backdrop-blur-md"
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 rounded-xl bg-canvas/60 backdrop-blur-md"
             >
               <Loader2 className="size-6 animate-spin text-mid" />
               <p className="text-sm text-mid">Final bell. The server is re-running every fill…</p>
@@ -168,7 +167,7 @@ export function Terminal({ setup, duel }: { setup: MatchSetupPayload; duel: bool
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-canvas/85 p-6 text-center backdrop-blur-md"
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 rounded-xl bg-canvas/70 p-6 text-center backdrop-blur-md"
             >
               <AlertTriangle className="size-6 text-gold" />
               <p className="max-w-sm text-sm text-mid">Scoring failed: {error}</p>

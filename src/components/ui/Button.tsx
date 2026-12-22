@@ -15,8 +15,8 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-hi text-canvas hover:bg-white shadow-[inset_0_-1px_0_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.4)]",
-  secondary: "bg-surface-2 text-hi border border-line hover:bg-surface-3 hover:border-line-strong shadow-card",
-  outline: "bg-transparent text-hi border border-line-strong hover:bg-white/[0.04]",
+  secondary: "glass text-hi border border-line hover:bg-white/[0.08] hover:border-line-strong",
+  outline: "glass text-hi border border-line-strong hover:bg-white/[0.07]",
   ghost: "bg-transparent text-mid hover:text-hi hover:bg-white/[0.04]",
   profit:
     "bg-profit text-[#04140E] hover:bg-[#13c98d] shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.4)]",

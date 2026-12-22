@@ -334,7 +334,7 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
   return (
     <div
       ref={rootRef}
-      className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-pop"
+      className="relative overflow-hidden glass rounded-2xl border border-line-strong"
       aria-label="Interactive blind replay preview"
     >
       {/* HUD */}
@@ -378,7 +378,7 @@ export function MiniReplay({ previews }: { previews: Record<MarketMode, PreviewD
                 initial={{ scale: 0.96, y: 8 }}
                 animate={{ scale: 1, y: 0 }}
                 transition={spring}
-                className="mx-4 flex w-full max-w-xs flex-col items-center gap-3 rounded-xl border border-line-strong bg-surface-2 p-5 text-center shadow-pop"
+                className="mx-4 flex w-full max-w-xs flex-col items-center gap-3 glass-strong rounded-xl border border-line-strong p-5 text-center"
               >
                 <span className="text-[11px] font-medium text-lo">Final bell</span>
                 <span className={cn("num text-2xl font-medium", signClass(view.pnl))}>{money(view.pnl, true)}</span>

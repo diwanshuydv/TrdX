@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Lobby, type LobbyPack } from "@/components/arena/Lobby";
 import { LobbyWithParams } from "@/components/arena/LobbyWithParams";
 import { listScripts, PACKS, publicIdFor } from "@/lib/engine/scenarios";
@@ -25,9 +26,12 @@ function packsFor(market: MarketMode): LobbyPack[] {
 
 export default function ArenaPage() {
   const packs = { india: packsFor("india"), global: packsFor("global") };
+  // The lobby waits for the account so the default format and free-battle count are the player's own.
   return (
-    <Suspense fallback={<Lobby packs={packs} />}>
-      <LobbyWithParams packs={packs} />
-    </Suspense>
+    <RequireAuth>
+      <Suspense fallback={<Lobby packs={packs} />}>
+        <LobbyWithParams packs={packs} />
+      </Suspense>
+    </RequireAuth>
   );
 }

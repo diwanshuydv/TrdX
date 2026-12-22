@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Terminal } from "@/components/terminal/Terminal";
 import { loadMatchSetup } from "@/lib/engine/service";
 
@@ -21,13 +22,18 @@ async function TerminalLoader({
   const sp = await searchParams;
   const setup = loadMatchSetup(matchId);
   if (!setup) notFound();
-  return <Terminal setup={setup} duel={sp.duel === "1"} />;
+  // The rival is matched to the player's rating, so wait for the account first.
+  return (
+    <RequireAuth fallback={<TerminalSkeleton />}>
+      <Terminal setup={setup} duel={sp.duel === "1"} />
+    </RequireAuth>
+  );
 }
 
 function TerminalSkeleton() {
   return (
     <div className="flex h-dvh flex-col bg-canvas">
-      <div className="h-[57px] border-b border-line bg-surface/60" />
+      <div className="glass m-2 h-[49px] rounded-xl border border-line" />
       <div className="flex flex-1 items-center justify-center">
         <Loader2 className="size-5 animate-spin text-lo" />
       </div>

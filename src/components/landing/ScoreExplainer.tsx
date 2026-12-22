@@ -43,7 +43,7 @@ export function ScoreExplainer() {
     >
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div className="flex flex-col gap-6">
-          <code className="num block rounded-xl border border-line bg-surface px-5 py-6 text-[15px] leading-relaxed text-hi">
+          <code className="num block glass rounded-xl border border-line px-5 py-6 text-[15px] leading-relaxed text-hi">
             score = 10 × base
             <br />
             <span className="text-mid">&nbsp;&nbsp;× activity × integrity</span>

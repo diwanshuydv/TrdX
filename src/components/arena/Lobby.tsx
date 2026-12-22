@@ -105,7 +105,7 @@ export function Lobby({
                 transition={{ duration: 0.4, delay: i * 0.05, ease: easeOut }}
                 className={cn(
                   "group relative flex flex-col gap-6 overflow-hidden rounded-2xl border p-6 transition-colors",
-                  flagship ? "border-line-strong bg-surface" : "border-line bg-surface/50 hover:border-line-strong",
+                  flagship ? "glass border-line-strong" : "glass glass-hover border-line hover:border-line-strong",
                 )}
               >
                 <span className="num text-[40px] leading-none font-medium tracking-[-0.02em] text-hi">
@@ -177,7 +177,7 @@ export function Lobby({
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <DuelGenerator pool={pool} format={format} setFormat={setFormat} />
-        <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface/60 p-5" aria-labelledby="recent">
+        <section className="flex flex-col gap-3 glass rounded-2xl border border-line p-5" aria-labelledby="recent">
           <h2 id="recent" className="text-[15px] font-medium tracking-tight">
             Recent battles
           </h2>
@@ -248,7 +248,7 @@ function PackCard({
       aria-pressed={active}
       className={cn(
         "relative flex flex-col gap-3 rounded-xl border p-4 text-left transition-colors",
-        active ? "border-line-strong bg-surface shadow-card" : "border-line bg-surface/40 hover:border-line-strong",
+        active ? "glass border-line-strong" : "border-line bg-white/[0.02] hover:border-line-strong hover:bg-white/[0.04]",
       )}
     >
       <div className="flex items-center justify-between">
@@ -320,7 +320,7 @@ function DuelGenerator({
   };
 
   return (
-    <section id="duel" className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="duel-title">
+    <section id="duel" className="scroll-mt-24 glass overflow-hidden rounded-2xl border border-line" aria-labelledby="duel-title">
       <div className="flex flex-col gap-1 border-b border-line p-5">
         <h2 id="duel-title" className="text-xl font-medium tracking-tight">
           Challenge a friend

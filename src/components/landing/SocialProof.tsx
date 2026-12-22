@@ -17,7 +17,7 @@ export function SocialProof() {
   ];
   return (
     <section aria-label="TrdX in numbers" className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-      <dl className="grid grid-cols-2 gap-y-8 border-y border-line py-10 lg:grid-cols-4">
+      <dl className="glass grid grid-cols-2 gap-y-8 rounded-2xl border border-line px-6 py-8 sm:px-8 lg:grid-cols-4">
         {items.map((it) => (
           <div key={it.label} className="flex flex-col gap-2 pr-6">
             <dt className="order-2 text-sm text-lo">{it.label}</dt>

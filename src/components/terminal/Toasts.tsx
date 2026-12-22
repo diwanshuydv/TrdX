@@ -26,7 +26,7 @@ function ToastItem({ t }: { t: Toast }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: -12, transition: { duration: 0.15 } }}
       transition={spring}
-      className={cn("rounded-lg border bg-surface-2/95 px-3 py-2 text-xs font-medium shadow-pop backdrop-blur", TONE[t.tone])}
+      className={cn("glass-strong rounded-xl border px-3 py-2 text-xs font-medium", TONE[t.tone])}
     >
       {t.text}
     </motion.li>
